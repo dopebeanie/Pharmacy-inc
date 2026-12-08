@@ -1,274 +1,215 @@
-/* Pharmacy INC. — аудиоядро: очередь, shuffle, repeat, автопереход, Media Session, localStorage. */
+/* Pharmacy INC. — audio, album contexts, queue, history and session restoration. */
 export const RepeatMode = { OFF: "off", ALL: "all", ONE: "one" };
 const LS_KEY = "pharmacy-inc-state-v1";
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) || {};
-  } catch { return {}; }
-}
+const readState = () => { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; } };
+const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export class Player {
-  constructor({ onEvent }) {
+  constructor({ onEvent = () => {} } = {}) {
     this.audio = new Audio();
-    this.audio.preload = "auto";
+    this.audio.preload = "metadata";
+    this.onEvent = onEvent;
     this.tracks = [];
     this.byId = new Map();
-    this.order = [];      // порядок воспроизведения (индексы в tracks)
-    this.pos = -1;        // позиция в order
-    this.queue = [];      // явная очередь (массив trackId, играет первой)
-    this.shuffle = false;
-    this.repeat = RepeatMode.OFF;
-    this.onEvent = onEvent || (() => {});
-    const saved = loadState();
-    this.volume = typeof saved.volume === "number" ? Math.min(1, Math.max(0, saved.volume)) : 0.85;
-    this.muted = !!saved.muted;
-    this.shuffle = !!saved.shuffle;
-    this.repeat = [RepeatMode.OFF, RepeatMode.ALL, RepeatMode.ONE].includes(saved.repeat) ? saved.repeat : RepeatMode.OFF;
-    this.lastTrackId = saved.lastTrackId || null;
-    this.lastSeekTarget = null;
-    this.audio.volume = this.muted ? 0 : this.volume;
-
-    this.audio.addEventListener("timeupdate", () => this.emit("time"));
-    this.audio.addEventListener("loadedmetadata", () => this.emit("meta"));
-    this.audio.addEventListener("play", () => this.emit("state"));
-    this.audio.addEventListener("pause", () => this.emit("state"));
-    this.audio.addEventListener("ended", () => this.onEnded());
-    this.audio.addEventListener("seeked", () => this.emit("seeked"));
-    this.audio.addEventListener("error", () => this.emit("error"));
+    this.context = [];
+    this.order = [];
+    this.pos = -1;
+    this.currentId = null;
+    this.queue = [];
+    this.history = [];
+    this.loading = false;
+    this.request = 0;
+    this.saved = readState();
+    this.volume = Number.isFinite(this.saved.volume) ? clamp(this.saved.volume, 0, 1) : 0.85;
+    this.muted = !!this.saved.muted;
+    this.shuffle = !!this.saved.shuffle;
+    this.repeat = Object.values(RepeatMode).includes(this.saved.repeat) ? this.saved.repeat : RepeatMode.OFF;
+    this.lastTrackId = this.saved.lastTrackId || null;
+    this.audio.volume = this.volume;
+    this.audio.muted = this.muted;
+    this.lastSavedAt = 0;
+    this.audio.addEventListener("timeupdate", () => {
+      this.emit("time");
+      this.updatePosition();
+      if (Date.now() - this.lastSavedAt > 5000) this.save();
+    });
+    this.audio.addEventListener("loadedmetadata", () => {
+      if (this.restorePosition != null) {
+        this.seekTo(this.restorePosition);
+        this.restorePosition = null;
+      }
+      this.emit("meta");
+    });
+    for (const event of ["play", "pause", "ended"]) this.audio.addEventListener(event, () => {
+      this.save();
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = this.playing ? "playing" : "paused";
+      this.emit("state");
+    });
+    this.audio.addEventListener("ended", () => this.next(true));
+    this.audio.addEventListener("seeked", () => { this.save(); this.emit("time"); });
+    this.audio.addEventListener("waiting", () => { this.loading = true; this.emit("state"); });
+    this.audio.addEventListener("canplay", () => { this.loading = false; this.emit("state"); });
+    this.audio.addEventListener("error", () => { this.loading = false; this.emit("error"); });
+    addEventListener("pagehide", () => this.save());
     if ("mediaSession" in navigator) {
-      try {
-        navigator.mediaSession.setActionHandler("play", () => this.play());
-        navigator.mediaSession.setActionHandler("pause", () => this.pause());
-        navigator.mediaSession.setActionHandler("previoustrack", () => this.prev());
-        navigator.mediaSession.setActionHandler("nexttrack", () => this.next(true));
-      } catch { /* старые браузеры */ }
+      const actions = { play: () => this.play(), pause: () => this.pause(), previoustrack: () => this.prev(), nexttrack: () => this.next(), seekto: (d) => this.seekTo(d.seekTime), seekforward: (d) => this.seekBy(d.seekOffset || 10), seekbackward: (d) => this.seekBy(-(d.seekOffset || 10)) };
+      for (const [action, handler] of Object.entries(actions)) {
+        try { navigator.mediaSession.setActionHandler(action, handler); } catch { /* unsupported action */ }
+      }
     }
-  }
-
-  save() {
-    try {
-      localStorage.setItem(LS_KEY, JSON.stringify({
-        volume: this.volume, muted: this.muted, shuffle: this.shuffle,
-        repeat: this.repeat, lastTrackId: this.current()?.id || null,
-      }));
-    } catch { /* приватный режим */ }
   }
 
   setCatalog(tracks) {
     this.tracks = tracks.slice();
     this.byId = new Map(tracks.map((t) => [t.id, t]));
-    this.rebuildOrder(this.current()?.id || this.lastTrackId);
+    this.queue = Array.isArray(this.saved.queue) ? this.saved.queue.filter((id) => this.byId.has(id)) : [];
   }
 
-  rebuildOrder(keepTrackId) {
-    const idx = this.tracks.map((_, i) => i);
+  current() { return this.byId.get(this.currentId) || null; }
+  get playing() { return !this.audio.paused && !this.audio.ended; }
+
+  setContext(ids, startId) {
+    this.context = [...new Set(ids)].filter((id) => this.byId.has(id));
+    this.rebuildOrder(startId);
+  }
+
+  rebuildOrder(keepId = this.currentId) {
+    this.order = this.context.slice();
     if (this.shuffle) {
-      for (let i = idx.length - 1; i > 0; i--) {
+      for (let i = this.order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [idx[i], idx[j]] = [idx[j], idx[i]];
+        [this.order[i], this.order[j]] = [this.order[j], this.order[i]];
       }
+      // Start a shuffled context with the selected song, so every other track follows.
+      if (this.order.includes(keepId)) this.order = [keepId, ...this.order.filter((id) => id !== keepId)];
     }
-    this.order = idx;
-    if (keepTrackId && this.byId.has(keepTrackId)) {
-      const ti = this.tracks.findIndex((t) => t.id === keepTrackId);
-      this.pos = Math.max(0, this.order.indexOf(ti));
-    } else if (this.pos < 0 && this.order.length) {
-      this.pos = 0;
-    }
+    this.pos = this.order.indexOf(keepId);
     this.emit("queue");
   }
 
-  current() {
-    if (this.pos < 0 || !this.order.length) return null;
-    return this.tracks[this.order[this.pos]] || null;
+  async restore(defaultId) {
+    const id = this.byId.has(this.lastTrackId) ? this.lastTrackId : defaultId;
+    const track = this.byId.get(id);
+    if (!track) return;
+    const savedContext = Array.isArray(this.saved.context) ? this.saved.context.filter((x) => this.byId.has(x)) : [];
+    this.setContext(savedContext.length ? savedContext : this.tracks.filter((t) => t.albumId === track.albumId).map((t) => t.id), id);
+    if (Array.isArray(this.saved.order) && this.saved.order.length === this.context.length && new Set(this.saved.order).size === this.context.length && this.saved.order.every((x) => this.context.includes(x))) {
+      this.order = this.saved.order.slice();
+      this.pos = Number.isInteger(this.saved.pos) ? clamp(this.saved.pos, -1, this.order.length - 1) : this.order.indexOf(id);
+    }
+    const position = id === this.lastTrackId && Number.isFinite(this.saved.position) ? this.saved.position : 0;
+    await this.load(id, { autoplay: false, remember: false, position });
   }
 
-  upcoming() {
-    // явная очередь + остаток порядка
-    const out = [];
-    for (const id of this.queue) {
-      const t = this.byId.get(id);
-      if (t) out.push({ track: t, queued: true });
-    }
-    for (let k = this.pos + 1; k < this.order.length; k++) {
-      out.push({ track: this.tracks[this.order[k]], queued: false });
-    }
-    if (this.repeat === RepeatMode.ALL) {
-      for (let k = 0; k <= this.pos; k++) {
-        out.push({ track: this.tracks[this.order[k]], queued: false });
-      }
-    }
-    return out;
+  async playTrack(id, { autoplay = true, contextIds } = {}) {
+    const track = this.byId.get(id);
+    if (!track) return false;
+    this.remember();
+    this.setContext(contextIds || this.tracks.filter((t) => t.albumId === track.albumId).map((t) => t.id), id);
+    return this.load(id, { autoplay, remember: false });
   }
 
-  async playTrack(id, { autoplay = true } = {}) {
-    const t = this.byId.get(id);
-    if (!t) return false;
-    const ti = this.tracks.findIndex((x) => x.id === id);
-    const oi = this.order.indexOf(ti);
-    if (oi >= 0) this.pos = oi;
-    else { this.order.splice(this.pos + 1, 0, ti); this.pos += 1; }
-    this.queue = this.queue.filter((q) => q !== id);
-    this.setSrc(t);
+  remember() {
+    if (!this.currentId) return;
+    this.history.push({ id: this.currentId, pos: this.pos, context: this.context.slice(), order: this.order.slice() });
+    if (this.history.length > 100) this.history.shift();
+  }
+
+  async load(id, { autoplay = true, remember = true, position = 0 } = {}) {
+    const track = this.byId.get(id);
+    if (!track) return false;
+    if (remember) this.remember();
+    this.currentId = id;
+    this.loading = false;
+    this.restorePosition = position;
+    if (this.audio.getAttribute("data-tid") !== id) {
+      this.audio.setAttribute("data-tid", id);
+      this.audio.src = track.src;
+    } else {
+      this.audio.currentTime = position;
+      this.restorePosition = null;
+    }
+    if ("mediaSession" in navigator && typeof MediaMetadata !== "undefined") {
+      try { navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: track.albumTitle || "", artwork: [{ src: track.cover, type: "image/jpeg" }] }); } catch { /* unsupported metadata */ }
+    }
+    this.emit("track");
     this.save();
-    if (autoplay) return this.play();
-    this.emit("track");
-    return true;
-  }
-
-  setSrc(t) {
-    if (!this.audio.src.endsWith(encodeURI(t.src)) && this.audio.getAttribute("data-tid") !== t.id) {
-      this.audio.src = t.src;
-      this.audio.setAttribute("data-tid", t.id);
-    }
-    this.updateMediaSession(t);
-    this.emit("track");
-  }
-
-  updateMediaSession(t) {
-    if (!("mediaSession" in navigator) || !t) return;
-    try {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: t.title, artist: t.artist || "Pharmacy INC.",
-        album: t.albumTitle || "",
-        artwork: [{ src: t.cover, sizes: "512x512", type: "image/jpeg" }],
-      });
-    } catch { /* ignore */ }
+    return autoplay ? this.play() : true;
   }
 
   async play() {
-    if (!this.current() && this.order.length) {
-      this.pos = 0;
-      this.setSrc(this.current());
-    }
+    if (!this.current()) return false;
+    const token = ++this.request;
     try {
       await this.audio.play();
-      this.emit("state");
+      if (token === this.request) this.emit("state");
       return true;
-    } catch {
-      this.emit("error-nofile");
+    } catch (error) {
+      if (token === this.request && error.name !== "AbortError") this.emit(error.name === "NotAllowedError" ? "blocked" : "error");
       return false;
     }
   }
 
-  pause() { this.audio.pause(); }
+  pause() { this.request++; this.audio.pause(); this.save(); }
   toggle() { return this.audio.paused ? this.play() : (this.pause(), Promise.resolve(false)); }
-  get playing() { return !this.audio.paused && !this.audio.ended; }
 
   next(auto = false) {
-    if (this.repeat === RepeatMode.ONE && auto) {
-      this.audio.currentTime = 0;
-      return this.play();
-    }
+    if (auto && this.repeat === RepeatMode.ONE) { this.audio.currentTime = 0; return this.play(); }
     if (this.queue.length) {
       const id = this.queue.shift();
-      this.playTrack(id);
       this.emit("queue");
-      return;
+      return this.load(id);
     }
-    if (!this.order.length) return;
-    if (this.pos < this.order.length - 1) {
-      this.pos += 1;
-      this.setSrc(this.current());
-      this.save();
-      this.play();
-    } else if (this.repeat === RepeatMode.ALL) {
-      this.pos = 0;
-      this.setSrc(this.current());
-      this.save();
-      this.play();
-    } else {
-      this.pause();
-      this.emit("ended-queue");
+    let next = this.pos + 1;
+    if (next >= this.order.length) {
+      if (this.repeat !== RepeatMode.ALL || !this.order.length) { this.pause(); this.emit("ended-queue"); return; }
+      next = 0;
     }
+    this.remember();
+    this.pos = next;
+    return this.load(this.order[next], { remember: false });
   }
 
   prev() {
-    if (this.audio.currentTime > 4) { this.audio.currentTime = 0; return; }
-    if (!this.order.length) return;
-    this.pos = (this.pos - 1 + this.order.length) % this.order.length;
-    this.setSrc(this.current());
-    this.save();
-    this.play();
+    if (this.audio.currentTime > 3) { this.seekTo(0); return; }
+    const prev = this.history.pop();
+    if (prev) { this.pos = prev.pos; this.context = prev.context; this.order = prev.order; return this.load(prev.id, { remember: false }); }
+    if (this.pos > 0) { this.pos--; return this.load(this.order[this.pos], { remember: false }); }
+    this.seekTo(0);
   }
 
-  onEnded() {
-    if (this.repeat === RepeatMode.ONE) {
-      this.audio.currentTime = 0;
-      this.play();
-      return;
-    }
-    this.next(true);
+  upcoming() {
+    const following = this.order.slice(this.pos + 1);
+    if (this.repeat === RepeatMode.ALL) following.push(...this.order.slice(0, this.pos + 1));
+    return [...this.queue.map((id, index) => ({ track: this.byId.get(id), queued: true, index })), ...following.map((id) => ({ track: this.byId.get(id), queued: false }))].filter((x) => x.track);
   }
 
+  playQueued(index) {
+    if (index < 0 || index >= this.queue.length) return;
+    const [id] = this.queue.splice(index, 1);
+    this.emit("queue");
+    return this.load(id);
+  }
+  addToQueue(id) { if (!this.byId.has(id)) return false; this.queue.push(id); this.save(); this.emit("queue"); return true; }
+  removeFromQueue(index) { this.queue.splice(index, 1); this.save(); this.emit("queue"); }
+  clearQueue() { this.queue = []; this.save(); this.emit("queue"); }
+  toggleShuffle() { const anchor = this.context.includes(this.currentId) ? this.currentId : this.order[this.pos]; this.shuffle = !this.shuffle; this.rebuildOrder(anchor); this.save(); this.emit("mode"); return this.shuffle; }
+  cycleRepeat() { this.repeat = this.repeat === RepeatMode.OFF ? RepeatMode.ALL : this.repeat === RepeatMode.ALL ? RepeatMode.ONE : RepeatMode.OFF; this.save(); this.emit("mode"); return this.repeat; }
   seekTo(sec) {
-    this.lastSeekTarget = sec;
-    if (!isFinite(sec)) return;
-    const d = this.audio.duration || this.current()?.duration || 0;
-    this.audio.currentTime = Math.min(Math.max(0, sec), d || sec);
+    if (!Number.isFinite(sec) || !Number.isFinite(this.audio.duration)) return;
+    this.audio.currentTime = clamp(sec, 0, this.audio.duration);
+    this.updatePosition();
   }
-
   seekBy(delta) { this.seekTo(this.audio.currentTime + delta); }
-
-  setVolume(v) {
-    this.volume = Math.min(1, Math.max(0, v));
-    if (!this.muted) this.audio.volume = this.volume;
-    if (this.volume > 0 && this.muted) { this.muted = false; this.audio.volume = this.volume; }
-    this.save(); this.emit("volume");
+  setVolume(v) { this.volume = clamp(v, 0, 1); this.audio.volume = this.volume; if (this.volume > 0) this.muted = false; this.audio.muted = this.muted; this.save(); this.emit("volume"); }
+  toggleMute() { this.muted = !this.muted; this.audio.muted = this.muted; this.save(); this.emit("volume"); }
+  updatePosition() {
+    if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState || !Number.isFinite(this.audio.duration) || this.audio.duration <= 0) return;
+    try { navigator.mediaSession.setPositionState({ duration: this.audio.duration, position: clamp(this.audio.currentTime, 0, this.audio.duration), playbackRate: this.audio.playbackRate }); } catch { /* unsupported */ }
   }
-
-  toggleMute() {
-    this.muted = !this.muted;
-    this.audio.volume = this.muted ? 0 : this.volume;
-    this.save(); this.emit("volume");
+  save() {
+    this.lastSavedAt = Date.now();
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ volume: this.volume, muted: this.muted, shuffle: this.shuffle, repeat: this.repeat, lastTrackId: this.currentId, position: this.restorePosition ?? this.audio.currentTime, queue: this.queue, context: this.context, order: this.order, pos: this.pos })); } catch { /* storage unavailable */ }
   }
-
-  toggleShuffle() {
-    const cur = this.current()?.id;
-    this.shuffle = !this.shuffle;
-    this.rebuildOrder(cur);
-    this.save(); this.emit("mode");
-    return this.shuffle;
-  }
-
-  cycleRepeat() {
-    this.repeat = this.repeat === RepeatMode.OFF ? RepeatMode.ALL : this.repeat === RepeatMode.ALL ? RepeatMode.ONE : RepeatMode.OFF;
-    this.save(); this.emit("mode");
-    return this.repeat;
-  }
-
-  addToQueue(id) {
-    if (!this.byId.has(id)) return false;
-    this.queue.push(id);
-    this.emit("queue");
-    this.save();
-    return true;
-  }
-
-  playNext(id) {
-    if (!this.byId.has(id)) return false;
-    this.queue.unshift(id);
-    this.emit("queue");
-    return true;
-  }
-
-  clearQueue() { this.queue = []; this.emit("queue"); }
-
-  dropFromQueue(id) {
-    const i = this.queue.indexOf(id);
-    if (i < 0) return false;
-    this.queue.splice(i, 1);
-    this.emit("queue");
-    return true;
-  }
-
-  removeFromQueue(index) {
-    this.queue.splice(index, 1);
-    this.emit("queue");
-  }
-
   emit(kind) { this.onEvent(kind, this); }
 }

@@ -1,203 +1,116 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pharmacy INC. — ЛОСТЕНСОУЛ · Pharmacy I &amp; II</title>
-<meta name="description" content="Pharmacy INC. — статичный музыкальный плеер. ЛОСТЕНСОУЛ: два альбома, 50 треков, тексты песен. Работает полностью в браузере.">
-<meta name="theme-color" content="#0a0612">
-<link rel="icon" type="image/png" href="assets/ico.png">
-<link rel="apple-touch-icon" href="assets/ico.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=14">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pharmacy INC. — ЛОСТЕНСОУЛ · Pharmacy I, II &amp; III</title>
+  <meta name="description" content="Вселенная Pharmacy от ЛОСТЕНСОУЛ. Три альбома, 75 треков, тексты и истории. Pharmacy III: They are definitely nearby. — 12.12.2026.">
+  <meta name="theme-color" content="#0c0911">
+  <meta property="og:title" content="Pharmacy INC. — Pharmacy III">
+  <meta property="og:description" content="They are definitely nearby. Третья глава Pharmacy. 12.12.2026.">
+  <meta property="og:image" content="https://dopebeanie.github.io/Pharmacy-inc/assets/covers/pharmacy-3.jpg">
+  <meta property="og:type" content="music.album">
+  <link rel="icon" type="image/png" href="assets/ico.png">
+  <link rel="apple-touch-icon" href="assets/ico.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261208">
 </head>
 <body>
 <a class="skip" href="#tracks">Перейти к трекам</a>
-<div class="bg" aria-hidden="true">
-  <div class="bg__orb bg__orb--a"></div>
-  <div class="bg__orb bg__orb--b"></div>
-  <div class="bg__orb bg__orb--c"></div>
-  <div class="bg__grain"></div>
-</div>
+<div class="bg" aria-hidden="true"><div class="bg__grain"></div></div>
 
-<header class="top" data-spot>
+<header class="top">
   <div class="top__inner">
-    <div class="brand">
-      <span class="brand__pill" aria-hidden="true">
-        <img src="assets/ico.png" alt="">
-      </span>
-      <div>
-        <strong class="brand__name">Pharmacy INC.</strong>
-        <span class="brand__sub">ЛОСТЕНСОУЛ · Pharmacy</span>
-      </div>
-    </div>
+    <a class="brand" href="#">
+      <img src="assets/ico.png" width="38" height="38" alt="">
+      <span><strong>PHARMACY <em>INC.</em></strong><small>THE SOUND OF INNER CHAOS</small></span>
+    </a>
     <nav class="top__nav" aria-label="Разделы сайта">
-      <a href="#albums">Альбомы</a>
-      <a href="#covers">Обложки</a>
-      <a href="#tracks">Треки</a>
+      <a href="#release">Новая глава <span class="nav-dot"></span></a>
+      <a href="#albums">Альбомы</a><a href="#tracks">Треки</a>
     </nav>
-    <div class="top__search">
-      <span class="top__search-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M15.8 15.8L20 20"/></svg>
-      </span>
-      <input id="search" type="text" placeholder="Поиск: название, продюсер, альбом…" aria-label="Поиск по трекам" autocomplete="off">
-    </div>
-    <nav class="top__stats" aria-label="Статистика каталога">
-      <div><strong id="statTracks">50</strong><span>треков</span></div>
-      <div><strong id="statAlbums">2</strong><span>альбома</span></div>
-      <div><strong id="statTime">0:00</strong><span>музыки</span></div>
-    </nav>
+    <a class="top__artist" href="#artist">lxstensxul. <span>↗</span></a>
   </div>
 </header>
 
 <main>
-  <section class="hero" aria-label="Об исполнителе">
-    <div class="hero__card" data-spot data-tilt>
-      <div class="hero__glow"></div>
-      <img id="artistImg" class="hero__photo" src="assets/covers/artist.jpg" alt="Фото исполнителя ЛОСТЕНСОУЛ" loading="lazy">
-      <div class="hero__body">
-        <p class="kicker">Исполнитель</p>
-        <h1 class="hero__title">ЛОСТЕНСОУЛ</h1>
-        <p class="hero__text">Соулов Артём Витальевич — независимый российский исполнитель, продюсер и создатель творческого объединения «Dishonesty Crew». Строит карьеру в музыкальной индустрии с 2019 года. Также известен как poisonluv. Дилогия «Pharmacy»: первая часть — «They Won’t Hear You.», вторая — «Maybe they need us.»</p>
-        <div class="hero__tags"><span>Pharmacy I · 20</span><span>Pharmacy II · 30</span><span>тексты внутри</span></div>
+  <section id="release" class="release" aria-labelledby="releaseTitle">
+    <div class="release__body">
+      <div class="release__eyebrow"><span class="release__status" id="releaseStatus">НОВАЯ ГЛАВА</span><span>12.12.2026</span><span class="release__catalog">PHRM / 003</span></div>
+      <p class="release__overline">ЛОСТЕНСОУЛ · НОВЫЙ АЛЬБОМ</p>
+      <h1 id="releaseTitle">PHARMACY <span>III</span><span class="release__subtitle">They are<br>definitely nearby.</span></h1>
+      <p class="release__text">Они определённо рядом. Третья глава мрачной вселенной Pharmacy — внутренние демоны, тяжёлый звук и история, которая продолжается.</p>
+      <div class="release__meta"><span>25 треков</span><span id="releaseDuration">43 минуты</span><span>scaredise! · Saintvee</span></div>
+      <div class="release__actions">
+        <button class="btn btn--primary btn--large" data-play-album="pharmacy-3"><span data-icon="play"></span>Слушать альбом</button>
+        <button class="btn btn--ghost btn--large" data-open-album="pharmacy-3">К треклисту <span>↗</span></button>
       </div>
+      <p class="release__countdown" id="releaseCountdown"><span class="signal" aria-hidden="true"></span>Релиз 12 декабря 2026</p>
+    </div>
+    <div class="release__art">
+      <span class="release__orbit" aria-hidden="true"></span>
+      <button class="release__cover" data-cover="assets/covers/pharmacy-3.jpg" data-cap="Pharmacy III: They are definitely nearby." aria-label="Рассмотреть обложку Pharmacy III">
+        <img src="assets/covers/pharmacy-3.jpg" alt="Pharmacy III: коллаж с волками на бордовом фоне" width="2000" height="2000" fetchpriority="high">
+        <span class="release__zoom">РАССМОТРЕТЬ ОБЛОЖКУ ↗</span>
+      </button>
+      <div class="release__art-caption"><span>THIRD CHAPTER / 2026</span><span>EXPLICIT CONTENT</span></div>
     </div>
   </section>
 
-  <section id="albums" aria-label="Альбомы">
-    <div class="sec-head">
-      <h2>Альбомы</h2>
-      <p>Нажмите на карточку, чтобы отфильтровать треки</p>
-    </div>
+  <div class="chapter-line" aria-hidden="true"><span>THEY WON’T HEAR YOU.</span><i></i><span>MAYBE THEY NEED US.</span><i></i><span class="chapter-line__current">THEY ARE DEFINITELY NEARBY.</span></div>
+
+  <section id="albums" aria-labelledby="albumsTitle">
+    <div class="sec-head"><div><p class="kicker">ДИСКОГРАФИЯ / 001—003</p><h2 id="albumsTitle">Вселенная Pharmacy<span class="heading-dot">.</span></h2></div><p>Три главы одной истории</p></div>
     <div id="albumGrid" class="album-grid"></div>
   </section>
 
-  <section id="covers" aria-label="Обложки">
-    <div class="sec-head">
-      <h2>Обложки</h2>
-      <p>Нажмите, чтобы рассмотреть в крупном размере</p>
+  <section id="tracks" aria-labelledby="tracksTitle">
+    <div class="sec-head"><div><p class="kicker">НАЙДИ СВОЙ ЗВУК</p><h2 id="tracksTitle">Треки<span class="heading-dot">.</span></h2></div><p id="trackCount" aria-live="polite">75 треков</p></div>
+    <div class="library-tools">
+      <div id="albumFilter" class="filter" role="group" aria-label="Фильтр по альбомам"></div>
+      <button id="favoritesFilter" class="btn btn--ghost" aria-pressed="false"><span data-icon="heart"></span>Избранное <span id="favoriteCount">0</span></button>
     </div>
-    <div id="coverGrid" class="cover-grid"></div>
-  </section>
-
-  <section id="tracks" aria-label="Треки">
-    <div class="sec-head sec-head--row">
-      <div><h2>Треки</h2><p id="trackCount">50 из 50</p></div>
-      <div id="albumFilter" class="filter" role="group" aria-label="Фильтр по альбомам">
-        <button data-filter="all" data-magnet>Все</button>
-        <button data-filter="pharmacy-1" class="is-on" data-magnet>Pharmacy I</button>
-        <button data-filter="pharmacy-2" data-magnet>Pharmacy II</button>
-      </div>
+    <div class="search-row">
+      <div class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Название, исполнитель, продюсер…" aria-label="Поиск по трекам" autocomplete="off"><kbd>/</kbd><button id="searchClear" class="icon-btn" aria-label="Очистить поиск" hidden><span data-icon="close"></span></button></div>
+      <label class="sort"><span class="sr-only">Сортировка треков</span><select id="sort"><option value="order">По треклисту</option><option value="title">По названию</option><option value="short">Сначала короткие</option><option value="long">Сначала длинные</option></select></label>
     </div>
+    <div class="list-actions"><button id="playVisible" class="btn btn--primary"><span data-icon="play"></span>Слушать</button><button id="shuffleVisible" class="btn btn--text"><span data-icon="shuffle"></span>Перемешать</button><span id="listDuration"></span></div>
+    <div class="track-heading" aria-hidden="true"><span>#</span><span>ТРЕК / ИСПОЛНИТЕЛЬ</span><span>ДЛИТЕЛЬНОСТЬ</span></div>
     <div id="trackList" class="tracks"></div>
-    <details class="keys">
-      <summary>Горячие клавиши</summary>
-      <ul>
-        <li><kbd>Space</kbd> — играть / пауза</li>
-        <li><kbd>←</kbd><kbd>→</kbd> — перемотка ±10 сек</li>
-        <li><kbd>↑</kbd><kbd>↓</kbd> — громкость</li>
-        <li><kbd>M</kbd> — mute · <kbd>S</kbd> — shuffle · <kbd>R</kbd> — repeat</li>
-        <li><kbd>L</kbd> — текст песни · <kbd>Q</kbd> — очередь</li>
-        <li><kbd>Esc</kbd> — закрыть панели</li>
-      </ul>
-    </details>
+    <details class="keys"><summary>Управление с клавиатуры <span>↗</span></summary><ul>
+      <li><kbd>Space</kbd> — играть / пауза</li><li><kbd>←</kbd> <kbd>→</kbd> — перемотка ±10 сек</li>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> — громкость</li><li><kbd>M</kbd> — звук · <kbd>S</kbd> — перемешать · <kbd>R</kbd> — повтор</li>
+      <li><kbd>L</kbd> — текст · <kbd>Q</kbd> — очередь · <kbd>/</kbd> — поиск</li><li><kbd>Esc</kbd> — закрыть окно</li>
+    </ul></details>
   </section>
 
-  <footer class="foot">
-    <p><strong>Pharmacy INC.</strong> · ЛОСТЕНСОУЛ</p>
-  </footer>
+  <section id="artist" class="artist" aria-labelledby="artistTitle">
+    <img src="assets/covers/artist.jpg" alt="ЛОСТЕНСОУЛ" loading="lazy" width="180" height="180">
+    <div><p class="kicker">ЧЕЛОВЕК ЗА ЗВУКОМ</p><h2 id="artistTitle">ЛОСТЕНСОУЛ<span class="heading-dot">.</span></h2><p>Независимый исполнитель, продюсер и создатель Dishonesty Crew. В музыке с 2019 года. Также известен как lxstensxul. и poisonluv. Pharmacy — это начало чего-то большего.</p><a href="https://genius.com/artists/Lxstensxul" target="_blank" rel="noopener noreferrer">Больше об исполнителе на Genius ↗</a></div>
+    <div class="catalog-stats"><div><strong id="statAlbums">3</strong><span>альбома</span></div><div><strong id="statTracks">75</strong><span>треков</span></div><div><strong id="statTime">—</strong><span>музыки</span></div></div>
+  </section>
+  <footer class="foot"><a class="foot__brand" href="#">PHARMACY INC.</a><p>История продолжается.</p><span>ЛОСТЕНСОУЛ © <span id="year">2026</span></span></footer>
 </main>
 
-<!-- Нижний плеер -->
-<div class="player" role="region" aria-label="Плеер">
+<div class="player" role="region" aria-label="Музыкальный плеер">
   <div class="player__inner">
-    <div class="player__track">
-      <img id="npCover" src="assets/covers/pharmacy-1.jpg" alt="Обложка текущего трека">
-      <div class="player__meta">
-        <strong id="npTitle">Выберите трек</strong>
-        <span id="npArtist">Pharmacy INC.</span>
-      </div>
-    </div>
+    <button class="player__track" id="npDetails" aria-label="Открыть текст текущего трека"><img id="npCover" src="assets/covers/pharmacy-3.jpg" alt="Обложка текущего трека" width="52" height="52"><span class="player__meta"><strong id="npTitle">Выберите трек</strong><span id="npArtist">Pharmacy INC.</span></span></button>
+    <button id="btnFavorite" class="icon-btn player__favorite" aria-label="Добавить в избранное" aria-pressed="false"><span data-icon="heart"></span></button>
     <div class="player__center">
-      <div class="player__btns">
-        <button id="btnShuffle" class="icon-btn" data-magnet aria-label="Перемешать (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3.2c4.5 0 5.3 10 9.6 10H20"/><path d="M18.5 15.5L20 17.5l-1.5 2"/><path d="M4 17h3.2c1.2 0 2.2-.7 3-1.8"/><path d="M13.4 8.8c.8-1.1 1.8-1.8 3-1.8H20"/><path d="M18.5 5L20 7l-1.5 2"/></svg></button>
-        <button id="btnPrev" class="icon-btn" data-magnet aria-label="Предыдущий трек"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6l-8.5 6 8.5 6z" fill="currentColor" stroke="none"/><rect x="5.4" y="6" width="2.6" height="12" rx="1.1" fill="currentColor" stroke="none"/></svg></button>
-        <button id="btnPlay" class="play-btn" data-magnet aria-label="Играть (Space)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg></button>
-        <button id="btnNext" class="icon-btn" data-magnet aria-label="Следующий трек"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l8.5 6L6 18z" fill="currentColor" stroke="none"/><rect x="16" y="6" width="2.6" height="12" rx="1.1" fill="currentColor" stroke="none"/></svg></button>
-        <button id="btnRepeat" class="icon-btn" data-magnet aria-label="Повтор (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 2.5L20.5 6 17 9.5"/><path d="M3.5 11.5v-1a4 4 0 0 1 4-4h12"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 12.5v1a4 4 0 0 1-4 4h-12"/></svg></button>
-      </div>
-      <div class="player__seek">
-        <span id="tCur">0:00</span>
-        <input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция воспроизведения">
-        <span id="tDur">0:00</span>
-      </div>
+      <div class="player__btns"><button id="btnShuffle" class="icon-btn" aria-label="Перемешать (S)" aria-pressed="false" data-icon="shuffle"></button><button id="btnPrev" class="icon-btn" aria-label="Предыдущий трек" data-icon="prev"></button><button id="btnPlay" class="play-btn" aria-label="Играть (Space)" data-icon="play"></button><button id="btnNext" class="icon-btn" aria-label="Следующий трек" data-icon="next"></button><button id="btnRepeat" class="icon-btn" aria-label="Повтор выключен (R)" data-icon="repeat"></button></div>
+      <div class="player__seek"><span id="tCur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция воспроизведения"><span id="tDur">0:00</span></div>
     </div>
-    <div class="player__side">
-      <button id="btnMute" class="icon-btn" data-magnet aria-label="Громкость (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9.5v5h3.5L12 18.5v-13z" fill="currentColor" stroke="none" opacity=".9"/><path d="M15 9.2a4.2 4.2 0 0 1 0 5.6"/><path d="M17.4 7a7.4 7.4 0 0 1 0 10"/></svg></button>
-      <input id="vol" type="range" min="0" max="100" value="85" step="1" aria-label="Громкость">
-      <button id="btnLyrics" class="icon-btn" data-magnet aria-label="Текст песни (L)" title="Текст (L)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11.5h6M9 14.5h6M9 17.5h3.5"/></svg></button>
-      <button id="btnQueue" class="icon-btn" data-magnet aria-label="Очередь (Q)" title="Очередь (Q)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6.5h12"/><path d="M4 11h12"/><path d="M4 15.5h7"/><circle cx="17.5" cy="16.5" r="2.6"/><path d="M19.7 18.4l2 2"/></svg></button>
-      <button id="btnDownload" class="icon-btn" data-magnet aria-label="Скачать трек" title="Скачать"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v10.5"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg></button>
-    </div>
-  </div>
-  <div id="playerAudioSlot" hidden></div>
+    <div class="player__side"><button id="btnLyrics" class="icon-btn" aria-label="Текст песни (L)" data-icon="lyrics"></button><button id="btnQueue" class="icon-btn" aria-label="Очередь (Q)" data-icon="queue"></button><span class="player__divider"></span><button id="btnMute" class="icon-btn" aria-label="Выключить звук (M)" data-icon="volume"></button><input id="vol" type="range" min="0" max="100" value="85" step="1" aria-label="Громкость"><button id="btnDownload" class="icon-btn" aria-label="Скачать трек" data-icon="download"></button></div>
+  </div><div id="playerAudioSlot" hidden></div>
 </div>
 
-<!-- Приветственное окно -->
-<div id="welcome" class="welcome" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Добро пожаловать">
-  <div class="welcome__card">
-    <button id="welcomeClose" class="welcome__x" aria-label="Закрыть приветствие">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <img class="welcome__logo" src="assets/ico.png" alt="Логотип Pharmacy INC.">
-    <p class="kicker">Добро пожаловать</p>
-    <h2 class="welcome__title">Pharmacy INC.</h2>
-    <p class="welcome__text">ЛОСТЕНСОУЛ · два альбома · 50 треков · тексты песен. Всё работает прямо в браузере.</p>
-    <div class="welcome__row">
-      <button id="welcomeGo" class="btn btn--primary" data-magnet>Слушать</button>
-      <button id="welcomeAlbums" class="btn btn--ghost" data-magnet>К альбомам</button>
-    </div>
-    <label class="welcome__check"><input type="checkbox" id="welcomeHide"><span class="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span> Больше не показывать</label>
-  </div>
-</div>
-
-<!-- Просмотр обложки -->
-<div id="lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Просмотр обложки">
-  <figure class="lightbox__frame">
-    <img id="lightboxImg" src="" alt="Обложка крупно">
-    <figcaption id="lightboxCap"></figcaption>
-    <button id="lightboxClose" class="btn btn--ghost">Закрыть</button>
-  </figure>
-</div>
-
-<div id="backdrop" class="backdrop" aria-hidden="true"></div>
-
-<!-- Панель очереди -->
-<aside id="queuePanel" class="sheet" aria-hidden="true" aria-label="Очередь воспроизведения">
-  <div class="sheet__head">
-    <h2>Очередь</h2>
-    <div>
-      <button id="queueClear" class="btn btn--ghost">Очистить</button>
-      <button id="queueClose" class="btn btn--ghost" aria-label="Закрыть очередь">Закрыть</button>
-    </div>
-  </div>
-  <div id="queueList" class="sheet__body"></div>
-</aside>
-
-<!-- Панель текста -->
-<aside id="lyricsPanel" class="lyrics-pop" aria-hidden="true" aria-label="Текст песни">
-  <div class="sheet__head">
-    <h2 id="lyricsTitle">Текст песни</h2>
-    <button id="lyricsClose" class="btn btn--ghost" aria-label="Закрыть текст">Закрыть</button>
-  </div>
-  <div id="lyricsBody" class="sheet__body lyrics"></div>
-</aside>
-
-<div id="dbg" class="dbg" hidden></div>
+<dialog id="lightbox" class="lightbox" aria-label="Просмотр обложки"><button id="lightboxClose" class="icon-btn dialog-close" aria-label="Закрыть обложку" data-icon="close"></button><figure><img id="lightboxImg" alt="Обложка крупно"><figcaption id="lightboxCap"></figcaption></figure></dialog>
+<dialog id="queuePanel" class="sheet" aria-labelledby="queueTitle"><div class="sheet__head"><div><p class="kicker">ДАЛЕЕ В ЭФИРЕ</p><h2 id="queueTitle">Очередь</h2></div><button id="queueClose" class="icon-btn" aria-label="Закрыть очередь" data-icon="close"></button></div><div class="queue-tools"><span id="queueCount"></span><button id="queueClear" class="btn btn--text">Очистить</button></div><div id="queueList" class="sheet__body"></div></dialog>
+<dialog id="lyricsPanel" class="lyrics-pop" aria-labelledby="lyricsTitle"><div class="sheet__head"><div><p class="kicker">ТЕКСТ ПЕСНИ</p><h2 id="lyricsTitle">Текст песни</h2></div><button id="lyricsClose" class="icon-btn" aria-label="Закрыть текст" data-icon="close"></button></div><div id="lyricsCredits" class="lyrics-credits"></div><div id="lyricsBody" class="sheet__body lyrics"></div><div id="lyricsSource" class="lyrics-source"></div></dialog>
 <div id="toasts" aria-live="polite"></div>
-<noscript><p style="text-align:center;padding:2rem">Для работы плеера нужен включённый JavaScript.</p></noscript>
-<script type="module" src="assets/js/app.js?v=15"></script>
+<noscript><p class="empty">Для работы плеера нужен включённый JavaScript.</p></noscript>
+<script type="module" src="assets/js/app.js?v=20261208"></script>
 </body>
 </html>

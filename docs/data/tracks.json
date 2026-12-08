@@ -705,5 +705,481 @@
     "lyrics": "data/lyrics/p2-30.txt",
     "downloadable": true,
     "trackNumber": 30
+  },
+  {
+    "id": "p3-01",
+    "albumId": "pharmacy-3",
+    "title": "Designer Style (Intro)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 57.048,
+    "src": "assets/audio/pharmacy-3/p3-01-designer-style-intro.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-01.txt",
+    "downloadable": true,
+    "trackNumber": 1,
+    "geniusUrl": "https://genius.com/Lxstensxul-designer-style-intro-lyrics",
+    "geniusId": 14780494,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-02",
+    "albumId": "pharmacy-3",
+    "title": "Pharmacy III: They are definitely nearby.",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 76.848,
+    "src": "assets/audio/pharmacy-3/p3-02-pharmacy-iii-they-are-definitely-nearby.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-02.txt",
+    "downloadable": true,
+    "trackNumber": 2,
+    "geniusUrl": "https://genius.com/Lxstensxul-pharmacy-iii-they-are-definitely-nearby-lyrics",
+    "geniusId": 14780498,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-03",
+    "albumId": "pharmacy-3",
+    "title": "Pharmacy Memories",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 71.835,
+    "src": "assets/audio/pharmacy-3/p3-03-pharmacy-memories.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-03.txt",
+    "downloadable": true,
+    "trackNumber": 3,
+    "geniusUrl": "https://genius.com/Lxstensxul-pharmacy-memories-lyrics",
+    "geniusId": 14780503,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-04",
+    "albumId": "pharmacy-3",
+    "title": "The Blood Within 3",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 116.616,
+    "src": "assets/audio/pharmacy-3/p3-04-the-blood-within-3.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-04.txt",
+    "downloadable": true,
+    "trackNumber": 4,
+    "geniusUrl": "https://genius.com/Lxstensxul-the-blood-within-3-lyrics",
+    "geniusId": 14780505,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-05",
+    "albumId": "pharmacy-3",
+    "title": "givememoney",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 82.32,
+    "src": "assets/audio/pharmacy-3/p3-05-givememoney.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-05.txt",
+    "downloadable": true,
+    "trackNumber": 5,
+    "geniusUrl": "https://genius.com/Lxstensxul-givememoney-lyrics",
+    "geniusId": 14780511,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-06",
+    "albumId": "pharmacy-3",
+    "title": "@darklight",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 112.32,
+    "src": "assets/audio/pharmacy-3/p3-06-darklight.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-06.txt",
+    "downloadable": true,
+    "trackNumber": 6,
+    "geniusUrl": "https://genius.com/Lxstensxul-darklight-lyrics",
+    "geniusId": 14780512,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-07",
+    "albumId": "pharmacy-3",
+    "title": "Отряд (Squad)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 95.328,
+    "src": "assets/audio/pharmacy-3/p3-07-squad.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-07.txt",
+    "downloadable": true,
+    "trackNumber": 7,
+    "geniusUrl": "https://genius.com/Lxstensxul-squad-lyrics",
+    "geniusId": 14780515,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-08",
+    "albumId": "pharmacy-3",
+    "title": "Похуй (Fuck It)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 125.256,
+    "src": "assets/audio/pharmacy-3/p3-08-fuck-it.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-08.txt",
+    "downloadable": true,
+    "trackNumber": 8,
+    "geniusUrl": "https://genius.com/Lxstensxul-fuck-it-lyrics",
+    "geniusId": 14780518,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-09",
+    "albumId": "pharmacy-3",
+    "title": "@darklight 2",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 125.016,
+    "src": "assets/audio/pharmacy-3/p3-09-darklight-2.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-09.txt",
+    "downloadable": true,
+    "trackNumber": 9,
+    "geniusUrl": "https://genius.com/Lxstensxul-darklight-2-lyrics",
+    "geniusId": 14780520,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-10",
+    "albumId": "pharmacy-3",
+    "title": "Tomahawk",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 93.816,
+    "src": "assets/audio/pharmacy-3/p3-10-tomahawk.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-10.txt",
+    "downloadable": true,
+    "trackNumber": 10,
+    "geniusUrl": "https://genius.com/Lxstensxul-tomahawk-lyrics",
+    "geniusId": 14780524,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-11",
+    "albumId": "pharmacy-3",
+    "title": "РОСКОМНАДЗОР (RKN)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 118.827,
+    "src": "assets/audio/pharmacy-3/p3-11-rkn.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-11.txt",
+    "downloadable": true,
+    "trackNumber": 11,
+    "geniusUrl": "https://genius.com/Lxstensxul-rkn-lyrics",
+    "geniusId": 14780534,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-12",
+    "albumId": "pharmacy-3",
+    "title": "kxnda shvke",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 72.051,
+    "src": "assets/audio/pharmacy-3/p3-12-kxnda-shvke.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-12.txt",
+    "downloadable": true,
+    "trackNumber": 12,
+    "geniusUrl": "https://genius.com/Lxstensxul-kxnda-shvke-lyrics",
+    "geniusId": 14780536,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-13",
+    "albumId": "pharmacy-3",
+    "title": "Домой (To Home) (Remastered)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 94.176,
+    "src": "assets/audio/pharmacy-3/p3-13-to-home-remastered.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-13.txt",
+    "downloadable": true,
+    "trackNumber": 13,
+    "geniusUrl": "https://genius.com/Lxstensxul-to-home-remastered-lyrics",
+    "geniusId": 14780538,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-14",
+    "albumId": "pharmacy-3",
+    "title": "Dante",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "scaredise!",
+    "duration": 114.936,
+    "src": "assets/audio/pharmacy-3/p3-14-dante.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-14.txt",
+    "downloadable": true,
+    "trackNumber": 14,
+    "geniusUrl": "https://genius.com/Lxstensxul-dante-lyrics",
+    "geniusId": 14780560,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)",
+      "scaredise!"
+    ]
+  },
+  {
+    "id": "p3-15",
+    "albumId": "pharmacy-3",
+    "title": "Van Cliff",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 97.68,
+    "src": "assets/audio/pharmacy-3/p3-15-van-cliff.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-15.txt",
+    "downloadable": true,
+    "trackNumber": 15,
+    "geniusUrl": "https://genius.com/Lxstensxul-van-cliff-lyrics",
+    "geniusId": 14780572,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-16",
+    "albumId": "pharmacy-3",
+    "title": "Tranxx 2",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 106.152,
+    "src": "assets/audio/pharmacy-3/p3-16-tranxx-2.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-16.txt",
+    "downloadable": true,
+    "trackNumber": 16,
+    "geniusUrl": "https://genius.com/Lxstensxul-tranxx-2-lyrics",
+    "geniusId": 14782422,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-17",
+    "albumId": "pharmacy-3",
+    "title": "Nightmare",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 83.232,
+    "src": "assets/audio/pharmacy-3/p3-17-nightmare.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-17.txt",
+    "downloadable": true,
+    "trackNumber": 17,
+    "geniusUrl": "https://genius.com/Lxstensxul-nightmare-lyrics",
+    "geniusId": 14782427,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-18",
+    "albumId": "pharmacy-3",
+    "title": "Pharmacist",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 130.272,
+    "src": "assets/audio/pharmacy-3/p3-18-pharmacist.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-18.txt",
+    "downloadable": true,
+    "trackNumber": 18,
+    "geniusUrl": "https://genius.com/Lxstensxul-pharmacist-lyrics",
+    "geniusId": 14782435,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-19",
+    "albumId": "pharmacy-3",
+    "title": "Paranoia",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "Saintvee",
+    "duration": 126.615,
+    "src": "assets/audio/pharmacy-3/p3-19-paranoia.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-19.txt",
+    "downloadable": true,
+    "trackNumber": 19,
+    "geniusUrl": "https://genius.com/Lxstensxul-paranoia-lyrics",
+    "geniusId": 14782445,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-20",
+    "albumId": "pharmacy-3",
+    "title": "Дико, например (Wild, for example)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 106.488,
+    "src": "assets/audio/pharmacy-3/p3-20-wild-for-example.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-20.txt",
+    "downloadable": true,
+    "trackNumber": 20,
+    "geniusUrl": "https://genius.com/Lxstensxul-wild-for-example-lyrics",
+    "geniusId": 14782461,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-21",
+    "albumId": "pharmacy-3",
+    "title": "Let go theme 4",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 103.272,
+    "src": "assets/audio/pharmacy-3/p3-21-let-go-theme-4.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-21.txt",
+    "downloadable": true,
+    "trackNumber": 21,
+    "geniusUrl": "https://genius.com/Lxstensxul-let-go-theme-4-lyrics",
+    "geniusId": 14782469,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-22",
+    "albumId": "pharmacy-3",
+    "title": "TEETH",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 105.648,
+    "src": "assets/audio/pharmacy-3/p3-22-teeth.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-22.txt",
+    "downloadable": true,
+    "trackNumber": 22,
+    "geniusUrl": "https://genius.com/Lxstensxul-teeth-lyrics",
+    "geniusId": 14782470,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-23",
+    "albumId": "pharmacy-3",
+    "title": "Schizo",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 95.571,
+    "src": "assets/audio/pharmacy-3/p3-23-schizo.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-23.txt",
+    "downloadable": true,
+    "trackNumber": 23,
+    "geniusUrl": "https://genius.com/Lxstensxul-schizo-lyrics",
+    "geniusId": 14782478,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-24",
+    "albumId": "pharmacy-3",
+    "title": "Haunt",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust",
+    "feat": "",
+    "duration": 143.64,
+    "src": "assets/audio/pharmacy-3/p3-24-haunt.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-24.txt",
+    "downloadable": true,
+    "trackNumber": 24,
+    "geniusUrl": "https://genius.com/Lxstensxul-haunt-lyrics",
+    "geniusId": 14782485,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
+  },
+  {
+    "id": "p3-25",
+    "albumId": "pharmacy-3",
+    "title": "Keep Your Friends Close (Outro)",
+    "artist": "ЛОСТЕНСОУЛ (lxstensxul.)",
+    "producer": "eightaugust, Coldstly",
+    "feat": "",
+    "duration": 180.048,
+    "src": "assets/audio/pharmacy-3/p3-25-keep-your-friends-close-outro.mp3",
+    "cover": "assets/covers/pharmacy-3.jpg",
+    "lyrics": "data/lyrics/p3-25.txt",
+    "downloadable": true,
+    "trackNumber": 25,
+    "geniusUrl": "https://genius.com/Lxstensxul-keep-your-friends-close-outro-lyrics",
+    "geniusId": 14782492,
+    "writers": [
+      "ЛОСТЕНСОУЛ (lxstensxul.)"
+    ]
   }
 ]

@@ -3,6 +3,7 @@ const P = (inner, vb = "0 0 24 24") =>
   `<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
 
 export const Icons = {
+  heart: P(`<path d="M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-8a5.1 5.1 0 0 0 0-7.2z"/>`),
   play: P(`<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>`),
   pause: P(`<rect x="7" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" stroke="none"/>`),
   next: P(`<path d="M6 6l8.5 6L6 18z" fill="currentColor" stroke="none"/><rect x="16" y="6" width="2.6" height="12" rx="1.1" fill="currentColor" stroke="none"/>`),

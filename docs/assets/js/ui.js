@@ -39,7 +39,7 @@ export function toast(message, kind = "info", ms = 3200) {
   root().appendChild(el);
   requestAnimationFrame(() => el.classList.add("is-in"));
   try {
-    el.animate(
+    if (!calm) el.animate(
       [{ opacity: "0", transform: "translateX(48px)" }, { opacity: "1", transform: "translateX(0px)" }],
       { duration: 320, easing: "cubic-bezier(0.22,0.9,0.3,1)", fill: "backwards" }
     );
@@ -48,6 +48,7 @@ export function toast(message, kind = "info", ms = 3200) {
   const kill = () => {
     if (dead) return;
     dead = true;
+    if (calm) { el.remove(); return; }
     el.classList.remove("is-in");
     try {
       const an = el.animate(
@@ -153,6 +154,7 @@ export function enhance(scope = document) {
 
 /* Каскадное появление элементов (WAAPI): карточки, строки, заголовки */
 export function riseIn(scope, selector, { limit = 24, step = 35, dur = 380, dy = 14 } = {}) {
+  if (calm) return;
   try {
     const list = [...scope.querySelectorAll(selector)].slice(0, limit);
     list.forEach((el, i) => {

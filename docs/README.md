@@ -1,85 +1,106 @@
-# Pharmacy INC. — статичный плеер (GitHub Pages)
+# Pharmacy INC.
 
-Исполнитель: **ЛОСТЕНСОУЛ**. Два альбома, 50 треков. Только статика:
-HTML5 + CSS3 + vanilla JS (ES modules). Бэкенда нет, track-файлы подхватываются
-из `assets/audio/`.
+Музыкальная вселенная ЛОСТЕНСОУЛ: Pharmacy I, II и III. 3 альбома, 75 треков.
+Статический сайт на HTML, CSS и JavaScript; серверная часть и сборщик не нужны.
 
-## Структура (`docs/` — корень сайта для Pages)
+## Локальный запуск
 
+Из корня проекта:
+
+```powershell
+python docs/tools/serve.py
 ```
+
+Откройте http://localhost:8000. Сервер поддерживает HTTP Range, необходимый для
+перемотки аудио. Через `file://` браузер блокирует загрузку модулей и данных.
+
+## Pharmacy III
+
+Релиз: **12 декабря 2026**. 25 треков, примерно 44 минуты. Обложка и MP3 взяты
+из предоставленных автором файлов; исходные MP3 скопированы без перекодирования.
+
+Названия, исполнители, гости, продюсеры, порядок и тексты получены с отдельных
+страниц треков [Genius](https://genius.com/albums/Lxstensxul/Pharmacy-iii-they-are-definitely-nearby)
+8 декабря 2026. В `data/pharmacy-3-source.json` сохранены ссылки, ID и кредиты.
+Сопоставление рабочих имён MP3 с треклистом: `tools/pharmacy-3-audio-map.json`.
+Длительности измерены по самим аудиофайлам.
+
+Кредиты Genius имеют приоритет над старыми тегами файлов. Например, у Pharmacy
+Memories в имени MP3 указан foreless.mp3, но на странице Genius указан eightaugust.
+Файлы и теги оригиналов не менялись. Рабочий файл `так хотели.mp3` соответствует
+«Отряд (Squad)», а `001_Style.mp3` — «Designer Style (Intro)».
+
+Дата на главной и подпись «До релиза» автоматически сменятся 12.12.2026 по
+локальной дате слушателя. Дата не блокирует воспроизведение: предоставленные
+аудиофайлы уже подключены к плееру.
+
+## Возможности
+
+- Фильтры по трём альбомам, поиск по названию, исполнителю, гостям и продюсеру.
+- Избранное, сортировка, воспроизведение и перемешивание выбранного списка.
+- Очередь с повторяющимися треками и удалением отдельных записей. После ручной
+  очереди плеер возвращается к исходному альбому/списку.
+- Повтор одного трека или списка. Воспроизведение альбома останавливается на
+  последнем треке, если повтор выключен.
+- Восстановление трека, позиции, очереди, громкости и режимов без автозапуска.
+- Тексты, кредиты и ссылки на Genius; поддержка LRC с подсветкой по таймкодам.
+  Новые тексты обычные, без искусственно созданной синхронизации.
+- Скачивание оригинального аудиофайла и просмотр обложек целиком.
+- Media Session для системных кнопок, управление с клавиатуры, адаптивная вёрстка
+  от 320 px, нативные диалоги с удержанием фокуса и поддержка reduced motion.
+
+Избранное и состояние хранятся в `localStorage` конкретного браузера. Каталог,
+тексты и аудио локальные. Google Fonts — единственная внешняя зависимость
+интерфейса; без неё используются системные шрифты.
+
+## Структура и изменение контента
+
+```text
 docs/
   index.html
-  .nojekyll
   assets/css/styles.css
-  assets/js/app.js | player.js | data.js | ui.js | icons.js
-  assets/covers/pharmacy-1.jpg, pharmacy-2.jpg, artist.jpg
-  assets/audio/pharmacy-1/ | pharmacy-2/   (заполняется скриптом, в git не входит)
-  data/albums.json | tracks.json
-  data/lyrics/p1-01.txt … p2-30.txt
-  tools/copy-audio.ps1 | audio-map.json
-  tools/serve.py
+  assets/js/app.js, player.js, data.js, ui.js, icons.js
+  assets/covers/pharmacy-1.jpg, pharmacy-2.jpg, pharmacy-3.jpg, artist.jpg
+  assets/audio/pharmacy-1/, pharmacy-2/, pharmacy-3/
+  data/albums.json, tracks.json, pharmacy-3-source.json
+  data/lyrics/p1-01.txt ... p3-25.txt
+  tools/serve.py, build-data.py, import-pharmacy-3.py
+  tools/test-player.mjs, check-site.py
 ```
 
-## Запуск локально (нужен Python)
+После изменения `data/albums.json` или `data/tracks.json` обновите встроенный
+резервный каталог:
 
 ```powershell
-cd docs
-python tools/serve.py
-# открыть http://localhost:8000
+python docs/tools/build-data.py
 ```
 
-ВАЖНО: используйте именно `tools/serve.py`, а не `python -m http.server`.
-Обычный сервер не отдаёт HTTP Range (куски файла), и браузер не может
-мотать трек в незагруженную часть. `serve.py` отдаёт 206 Partial Content,
-плюс отключает кэш. Через `file://` плеер не заработает (блокировка модулей).
+Он используется, если загрузка JSON не удалась. Тексты редактируются напрямую
+в `data/lyrics/` (UTF-8); обложки — в `assets/covers/`.
 
-## Выложить на GitHub Pages
+Для повторного импорта Pharmacy III используется `tools/import-pharmacy-3.py`:
+он принимает каталог аудио, обложку и JSON-снимок страниц Genius (см. `--help`),
+требует `mutagen`. Для обычного запуска сайта Python-пакеты не нужны.
 
-1. Закоммитьте `docs/` (аудио — по желанию, см. ниже).
-2. GitHub → Settings → Pages → Deploy from branch → Branch: `main`, Folder: `/docs`.
-3. Открыть `https://<user>.github.io/<repo>/`. Все пути относительные —
-   подпапка поддерживается. `.nojekyll` уже лежит в `docs/`.
-
-## Аудио: как добавить
-
-Аудио не входит в git (FLAC второго альбома — сотни МБ):
+## Проверка
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File docs/tools/copy-audio.ps1
+node docs/tools/test-player.mjs
+# Для проверки в браузере сначала запустите serve.py:
+python -m pip install playwright
+python docs/tools/check-site.py
 ```
 
-Скрипт копирует `server/content/...` → `docs/assets/audio/...` с ASCII-именами
-из `tools/audio-map.json` (совпадают с `data/tracks.json`). Для Pages тяжёлый
-FLAC рекомендуется пережать:
+На Windows проверка использует установленный Microsoft Edge в отдельном
+временном профиле. На других системах нужен `playwright install chromium`.
+Проверяются воспроизведение, перемотка, восстановление, поиск, избранное,
+тексты, очередь, скачивание, все новые MP3 и ширины 320/390/768/1440 px.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File docs/tools/copy-audio.ps1 -TranscodeMp3
-# нужен ffmpeg в PATH; затем заменить .flac -> .mp3 в data/tracks.json
-# и пересобрать assets/js/data.js (см. ниже)
-```
+## GitHub Pages
 
-## Замена контента
-
-- **Трек/название/длительность**: правьте `data/tracks.json`, затем пересоберите
-  fallback: `python C:\Users\Takira\AppData\Local\Temp\opencode\gen_datajs.py`
-  (генераторы лежат в `%TEMP%\opencode\gen_data*.py`; при переносе сохраните их).
-- **Альбом**: `data/albums.json` (название, год, описание, обложка, trackIds).
-- **Текст**: `data/lyrics/p1-XX.txt` / `p2-XX.txt` (UTF-8). Поддерживается LRC
-  с таймкодами `[mm:ss.xx]` — включится подсветка строк. Нет файла —
-  плеер покажет «Текст недоступен».
-- **Обложки**: `assets/covers/pharmacy-1.jpg`, `pharmacy-2.jpg`, `artist.jpg`
-  (сейчас `artist.jpg` — сгенерированная заглушка, TODO: заменить фото).
-
-## Что сделано / допущения (TODO)
-
-- Метаданные сверены со страницами релизов: порядок треков совпал полностью
-  (20 + 30), названия приведены к каноническим (в т.ч. «Triplesixredcode (Intro)»,
-  «Холода», «On Me (Instrumental)», «Empty Room (Autro)», «lies & pain.»,
-  «Who you? (Outro)»), проставлены гости (feat.) и продюсеры.
-- Pharmacy I: релиз 8 августа 2024. Pharmacy II: релиз 14 декабря 2024.
-- Биография в hero-блоке — со страницы артиста: независимый исполнитель,
-  продюсер, создатель «Dishonesty Crew», в индустрии с 2019 года, AKA poisonluv.
-- Фото `assets/covers/artist.jpg` — с той же страницы (750×1000).
-- FLAC оставлен как есть; для веба лучше MP3/Opus (см. `-TranscodeMp3`).
-- Внешняя зависимость: Google Fonts (Unbounded + Manrope, кириллица).
-  Без сети сайт работает на системных шрифтах.
+Корень публикации — `docs/`, все пути относительные. Settings → Pages →
+Deploy from branch → `main` → `/docs`. Публикация в этой задаче не выполнялась.
+Для работающего плеера нужно разместить и каталог `assets/audio/`.
+Перед публикацией учитывайте общий размер аудио, особенно FLAC Pharmacy II.
+Существующие `tools/copy-audio.ps1` и `tools/audio-map.json` сохранены для
+переноса исходников первых двух альбомов.
