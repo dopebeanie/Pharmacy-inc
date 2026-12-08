@@ -122,7 +122,7 @@ export const TRACKS = [
   {
     "id": "p1-01",
     "albumId": "pharmacy-1",
-    "title": "Intro",
+    "title": "Triplesixredcode (Intro)",
     "artist": "ЛОСТЕНСОУЛ",
     "producer": "lxstensxul.",
     "duration": 47,

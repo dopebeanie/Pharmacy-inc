@@ -4,6 +4,7 @@ const P = (inner, vb = "0 0 24 24") =>
 
 export const Icons = {
   heart: P(`<path d="M20.8 5.8a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.6-1.6a5.1 5.1 0 0 0-7.2 7.2L12 21l8.8-8a5.1 5.1 0 0 0 0-7.2z"/>`),
+  star: P(`<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>`),
   play: P(`<path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/>`),
   pause: P(`<rect x="7" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2" fill="currentColor" stroke="none"/>`),
   next: P(`<path d="M6 6l8.5 6L6 18z" fill="currentColor" stroke="none"/><rect x="16" y="6" width="2.6" height="12" rx="1.1" fill="currentColor" stroke="none"/>`),

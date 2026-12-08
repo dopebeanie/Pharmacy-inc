@@ -45,7 +45,7 @@ export class Player {
       if ("mediaSession" in navigator) navigator.mediaSession.playbackState = this.playing ? "playing" : "paused";
       this.emit("state");
     });
-    this.audio.addEventListener("ended", () => this.next(true));
+    this.audio.addEventListener("ended", () => { this.emit("track-ended"); this.next(true); });
     this.audio.addEventListener("seeked", () => { this.save(); this.emit("time"); });
     this.audio.addEventListener("waiting", () => { this.loading = true; this.emit("state"); });
     this.audio.addEventListener("canplay", () => { this.loading = false; this.emit("state"); });

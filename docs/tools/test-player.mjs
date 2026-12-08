@@ -94,4 +94,12 @@ await quickSwitch.restore('a1');
 await quickSwitch.playTrack('a2');
 quickSwitch.audio.dispatchEvent(new Event('loadedmetadata'));
 assert.equal(quickSwitch.audio.currentTime, 0, 'a quick track change does not inherit the restored position');
-console.log("PASS: album boundaries, queued duplicates, history, repeat, shuffle, seek, volume and session restoration");
+
+const emitted = [];
+const completion = new Player({ onEvent: (kind) => emitted.push(kind) });
+completion.setCatalog(catalog);
+await completion.playTrack('a1');
+completion.audio.dispatchEvent(new Event('ended'));
+assert.ok(emitted.includes('track-ended'), 'natural track completion is reported before advancing');
+assert.equal(completion.currentId, 'a2');
+console.log("PASS: album boundaries, queued duplicates, history, repeat, shuffle, seek, volume, restoration and track completion");

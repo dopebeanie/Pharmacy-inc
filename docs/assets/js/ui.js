@@ -152,6 +152,19 @@ export function enhance(scope = document) {
   spotlight(scope); tilt(scope); magnetic(scope);
 }
 
+export function ambientCursor() {
+  if (!fine || calm) return;
+  let frame = 0;
+  addEventListener("pointermove", (event) => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      document.documentElement.style.setProperty("--cursor-x", `${(event.clientX / innerWidth * 100).toFixed(1)}%`);
+      document.documentElement.style.setProperty("--cursor-y", `${(event.clientY / innerHeight * 100).toFixed(1)}%`);
+    });
+  }, { passive: true });
+}
+
 /* Каскадное появление элементов (WAAPI): карточки, строки, заголовки */
 export function riseIn(scope, selector, { limit = 24, step = 35, dur = 380, dy = 14 } = {}) {
   if (calm) return;

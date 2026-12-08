@@ -48,9 +48,11 @@ with sync_playwright() as pw:
     page.locator('#search').fill('eightaugust')
     assert page.locator('.track').count() == 25
     page.locator('#searchClear').click()
-    page.locator('#sort').select_option('long')
+    page.locator('#sortToggle').click()
+    page.locator('[data-sort-value="long"]').click()
     assert page.locator('.track').first.get_attribute('data-track') == 'p3-25'
-    page.locator('#sort').select_option('order')
+    page.locator('#sortToggle').click()
+    page.locator('[data-sort-value="order"]').click()
     page.locator('[data-track="p3-14"] [data-act="favorite"]').click()
     page.locator('#favoritesFilter').click()
     assert page.locator('.track').count() == 1
