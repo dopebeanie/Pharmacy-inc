@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261212">
 </head>
 <body>
 <a class="skip" href="#tracks">Перейти к трекам</a>
@@ -48,6 +48,7 @@
         <button class="btn btn--ghost btn--large" data-open-album="pharmacy-3">К треклисту <span>↗</span></button>
       </div>
       <p class="release__countdown" id="releaseCountdown"><span class="signal" aria-hidden="true"></span>12.12.2026</p>
+      <button class="release__review" data-rate-album="pharmacy-3"><span data-icon="star"></span><span>Как тебе третья глава?<small>Оставить свою оценку</small></span><b aria-hidden="true">↗</b></button>
     </div>
     <div class="release__art">
       <span class="release__orbit" aria-hidden="true"></span>
@@ -77,7 +78,7 @@
        <div class="sort custom-select"><span class="sr-only">Сортировка треков</span><button id="sortToggle" class="sort-toggle" type="button" aria-haspopup="menu" aria-expanded="false">По треклисту <span data-icon="chevron"></span></button><div id="sortMenu" class="sort-menu" role="menu" hidden><button type="button" role="menuitemradio" aria-checked="true" data-sort-value="order">По треклисту</button><button type="button" role="menuitemradio" aria-checked="false" data-sort-value="title">По названию</button><button type="button" role="menuitemradio" aria-checked="false" data-sort-value="short">Сначала короткие</button><button type="button" role="menuitemradio" aria-checked="false" data-sort-value="long">Сначала длинные</button></div></div>
       </div>
     <div class="list-actions"><button id="playVisible" class="btn btn--primary"><span data-icon="play"></span>Слушать</button><button id="shuffleVisible" class="btn btn--text"><span data-icon="shuffle"></span>Перемешать</button><span id="listDuration"></span></div>
-    <div class="track-heading" aria-hidden="true"><span>#</span><span>ТРЕК / ИСПОЛНИТЕЛЬ</span><span>СРЕДНЯЯ</span><span>ДЛИТЕЛЬНОСТЬ</span></div>
+    <div class="track-heading" aria-hidden="true"><span>#</span><span class="track-heading__name">ТРЕК / ИСПОЛНИТЕЛЬ</span><span>ОЦЕНКА</span><span>ВРЕМЯ</span></div>
     <div id="trackList" class="tracks"></div>
     <details class="keys"><summary>Управление с клавиатуры <span>↗</span></summary><ul>
       <li><kbd>Space</kbd> — играть / пауза</li><li><kbd>←</kbd> <kbd>→</kbd> — перемотка ±10 сек</li>
@@ -109,10 +110,21 @@
 <dialog id="lightbox" class="lightbox" aria-label="Просмотр обложки"><button id="lightboxClose" class="icon-btn dialog-close" aria-label="Закрыть обложку" data-icon="close"></button><figure><img id="lightboxImg" alt="Обложка крупно"><figcaption id="lightboxCap"></figcaption></figure></dialog>
 <dialog id="queuePanel" class="sheet" aria-labelledby="queueTitle"><div class="sheet__head"><div><p class="kicker">ДАЛЕЕ В ЭФИРЕ</p><h2 id="queueTitle">Очередь</h2></div><button id="queueClose" class="icon-btn" aria-label="Закрыть очередь" data-icon="close"></button></div><div class="queue-tools"><span id="queueCount"></span><button id="queueClear" class="btn btn--text">Очистить</button></div><div id="queueList" class="sheet__body"></div></dialog>
 <dialog id="lyricsPanel" class="lyrics-pop" aria-labelledby="lyricsTitle"><div class="sheet__head"><div><p class="kicker">ТЕКСТ ПЕСНИ</p><h2 id="lyricsTitle">Текст песни</h2></div><button id="lyricsClose" class="icon-btn" aria-label="Закрыть текст" data-icon="close"></button></div><div id="lyricsCredits" class="lyrics-credits"></div><div id="lyricsBody" class="sheet__body lyrics"></div><div id="lyricsSource" class="lyrics-source"></div></dialog>
-<dialog id="ratingPanel" class="rating-pop" aria-labelledby="ratingTitle"><div class="sheet__head rating-head"><div><p class="kicker">PHARMACY / REVIEW</p><h2 id="ratingTitle">Оценка альбома</h2><p id="ratingProgress" class="rating-progress"></p></div><button id="ratingClose" class="icon-btn" aria-label="Закрыть оценки" data-icon="close"></button></div><div id="ratingBody" class="sheet__body rating-body"></div><div class="rating-foot"><button id="ratingBack" class="btn btn--ghost">Назад</button><button id="ratingNext" class="btn btn--primary">Продолжить</button></div></dialog>
+<dialog id="ratingPanel" class="rating-pop" aria-labelledby="ratingTitle">
+  <aside class="rating-aside" aria-label="Альбом и этапы оценки">
+    <div class="rating-aside__album"><p class="kicker">ТВОЯ РЕЦЕНЗИЯ</p><img id="ratingAlbumCover" alt="" width="200" height="200"><h3 id="ratingAlbumName"></h3><p id="ratingAlbumMeta"></p></div>
+    <ol id="ratingSteps" class="rating-steps" aria-label="Этапы оценки"></ol>
+    <p class="rating-aside__note">У каждого альбома своя история.<br>У каждого слушателя — свой взгляд.</p>
+  </aside>
+  <div class="rating-workspace">
+    <div class="sheet__head rating-head"><div><p class="kicker">PHARMACY / REVIEW</p><h2 id="ratingTitle">Оценка альбома</h2><p id="ratingProgress" class="rating-progress" aria-live="polite"></p></div><button id="ratingClose" class="icon-btn" aria-label="Закрыть оценки" data-icon="close"></button></div>
+    <div id="ratingBody" class="sheet__body rating-body"></div>
+    <div class="rating-foot"><button id="ratingBack" class="btn btn--ghost">Назад</button><button id="ratingNext" class="btn btn--primary">Продолжить</button></div>
+  </div>
+</dialog>
 <dialog id="ratingsBoard" class="ratings-board" aria-labelledby="ratingsBoardTitle"><div class="sheet__head rating-head"><div><p class="kicker">PHARMACY / COMMUNITY</p><h2 id="ratingsBoardTitle">Оценки слушателей</h2><p id="ratingsBoardSummary" class="rating-progress"></p></div><button id="ratingsBoardClose" class="icon-btn" aria-label="Закрыть оценки слушателей" data-icon="close"></button></div><div id="ratingsBoardBody" class="sheet__body ratings-board__body"></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <noscript><p class="empty">Для работы плеера нужен включённый JavaScript.</p></noscript>
-<script type="module" src="assets/js/app.js?v=20261211"></script>
+<script type="module" src="assets/js/app.js?v=20261212"></script>
 </body>
 </html>

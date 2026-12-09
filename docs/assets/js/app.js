@@ -131,14 +131,16 @@ function renderAlbums() {
     const subtitle = a.title.slice(a.title.indexOf(":") + 1).trim();
     const avg = averageAlbumRating(a.id);
     const reviews = ratings.filter((x) => x.albumId === a.id && x.album?.overall != null);
-    return `<article class="album-card${a.id === "pharmacy-3" ? " album-card--new" : ""}" data-open-album="${a.id}" data-spot data-tilt style="--album-accent:${a.accent}">
+    return `<article class="album-card${a.id === "pharmacy-3" ? " album-card--new" : ""}" data-open-album="${a.id}" data-spot style="--album-accent:${a.accent}">
+      <header class="album-card__edition"><span>CHAPTER / 0${i + 1}</span><span>${a.year}</span></header>
       <button class="album-card__cover" data-open-album="${a.id}" data-cover="${a.cover}" data-cap="${esc(a.title)}" aria-label="00${i + 1} ${a.id === "pharmacy-3" ? "НОВАЯ ГЛАВА " : ""}↗ — Открыть треклист ${esc(short)}"><img src="${a.cover}" alt="Обложка ${esc(a.title)}" width="600" height="600" loading="lazy" data-plx><span class="album-card__number" aria-hidden="true">00${i + 1}</span> ${a.id === "pharmacy-3" ? '<span class="album-card__tag" aria-hidden="true">НОВАЯ ГЛАВА</span> ' : ""}<span class="album-card__zoom" aria-hidden="true">ОТКРЫТЬ ↗</span></button>
-      <div class="album-card__body"><p class="album-card__kicker">ГЛАВА 0${i + 1} <span>${a.year}</span></p>
+      <div class="album-card__body">
         <h3><button data-open-album="${a.id}">${esc(short)}</button></h3><p class="album-card__sub">${esc(subtitle)}</p>
         <p class="album-card__desc">${esc(a.description || a.about || "")}</p>
-        <div class="album-card__rating">${ratingDisplay(avg, reviews.length > 0)}<button class="album-card__rate" data-rate-album="${a.id}">${reviews.some((x) => x.voterId === voterId) ? "Изменить оценку" : "Оценить альбом"}</button><button class="album-card__reviews" data-open-ratings="${a.id}">Оценки слушателей · ${reviews.length}</button></div>
+      </div>
+        <div class="album-card__rating"><div class="album-card__score">${ratingDisplay(avg, reviews.length > 0)}</div><button class="album-card__rate" data-rate-album="${a.id}">${Icons.star}${reviews.some((x) => x.voterId === voterId) ? "Изменить оценку" : "Оценить альбом"}</button><button class="album-card__reviews" data-open-ratings="${a.id}">Оценки слушателей · ${reviews.length} ↗</button></div>
         <div class="album-card__bottom"><span>${a.trackIds.length} треков <i>·</i> ${formatTime(total)}</span><button class="album-card__play" data-play-album="${a.id}" aria-label="Слушать ${esc(short)}">${Icons.play}</button></div>
-      </div></article>`;
+      </article>`;
   }).join("");
   riseIn(document, ".album-card", { limit: 3, step: 90 });
   enhance(document); parallaxCovers();
@@ -233,11 +235,6 @@ function openAlbum(id, scroll = true) {
 function startRating(albumId, trackId = null) {
   const album = albumById.get(albumId);
   if (!album) return;
-  const hasOwnRating = ratings.some((item) => item.albumId === albumId && item.voterId === voterId);
-  if (!hasOwnRating && !album.trackIds.every((id) => listened[albumId]?.includes(id))) {
-    toast("Сначала дослушайте весь альбом — после этого можно будет оставить оценку", "info", 4200);
-    return;
-  }
   let preferredUser = "";
   try { preferredUser = localStorage.getItem("pharmacy-inc-user") || ""; } catch { /* storage is optional */ }
   const previous = ratings.find((x) => x.albumId === albumId && x.voterId === voterId);
@@ -274,16 +271,24 @@ function renderRating() {
   if (!ratingDraft) return;
   const album = albumById.get(ratingDraft.albumId);
   const step = ratingDraft.step;
-  $("#ratingProgress").textContent = `${ratingStepsLabels[step]} · шаг ${ratingSteps.indexOf(step) + 1} из ${ratingSteps.length}`;
+  const stepIndex = ratingSteps.indexOf(step);
+  const stepChanged = $("#ratingPanel").dataset.step !== step;
+  $("#ratingPanel").dataset.step = step;
+  $("#ratingAlbumCover").src = album.cover;
+  $("#ratingAlbumName").textContent = album.shortTitle || album.title.split(":")[0];
+  $("#ratingAlbumMeta").textContent = `${album.trackIds.length} треков · ${album.year}`;
+  $("#ratingSteps").innerHTML = ratingSteps.map((name, index) => `<li class="${index < stepIndex ? "is-done" : ""}"${index === stepIndex ? ' aria-current="step"' : ""}><span>${index < stepIndex ? Icons.check : String(index + 1).padStart(2, "0")}</span><b>${ratingStepsLabels[name]}</b></li>`).join("");
+  $("#ratingProgress").textContent = `${ratingStepsLabels[step]} · шаг ${stepIndex + 1} из ${ratingSteps.length}`;
   $("#ratingBack").hidden = step === "identity";
   $("#ratingNext").textContent = step === "best" ? "Сохранить оценку" : "Продолжить";
   let body = "";
-  if (step === "identity") body = `<div class="rating-intro"><span class="rating-mark">/10</span><h3>Сначала представьтесь</h3><p>Ваш ник будет показан рядом с оценкой альбома. Можно использовать псевдоним.</p><label class="field-label">Ник<input id="ratingUser" maxlength="32" autocomplete="nickname" value="${esc(ratingDraft.user)}" placeholder="например, pharmacy_listener"></label></div>`;
+  if (step === "identity") body = `<div class="rating-intro rating-intro--identity"><span class="rating-mark">/10</span><p class="kicker">ТВОЙ ВЗГЛЯД НА АЛЬБОМ</p><h3>Каким ты его услышал?</h3><p>Звук, тексты, любимые моменты. Собери свою оценку и выбери пять треков, к которым хочется возвращаться.</p><label class="field-label">Как тебя представить?<input id="ratingUser" maxlength="32" autocomplete="nickname" value="${esc(ratingDraft.user)}" placeholder="Твой ник или псевдоним"></label><p class="rating-privacy">Этот ник будет виден рядом с твоей оценкой.</p></div>`;
   if (step === "album") body = `<div class="rating-intro rating-intro--compact"><img src="${album.cover}" alt="" width="72" height="72"><div><h3>${esc(album.title)}</h3><p>Оцени альбом целиком и его визуальный язык.</p></div></div><div class="rating-form">${albumCriteria.map(([key, title, hint]) => ratingRange(`album.${key}`, ratingDraft.album[key], `${title}<small>${hint}</small>`)).join("")}</div>`;
   if (step === "tracks") body = `<div class="rating-note">Каждый критерий — от 0 до 10. Для фитовых треков ниже появятся отдельные оценки частей исполнителей.</div><div class="rating-tracks">${album.trackIds.map((id) => ratingTrackCard(byId.get(id))).join("")}</div>`;
   if (step === "top") body = `<div class="rating-intro rating-intro--compact"><span class="rating-mark">TOP 5</span><div><h3>Расставь главные треки</h3><p>Нажимай на треки в нужном порядке. Используй стрелки, чтобы переставить их.</p></div></div><div class="top-slots">${Array.from({ length: 5 }, (_, i) => { const t = byId.get(ratingDraft.top[i]); return `<div class="top-slot"><span>${i + 1}</span><strong>${t ? esc(t.title) : "Выбери трек ниже"}</strong><div>${t ? `<button data-top-remove="${i}" aria-label="Убрать из топа">${Icons.close}</button><button data-top-up="${i}" aria-label="Поднять выше">${Icons.chevron}</button>` : ""}</div></div>`; }).join("")}</div><div class="top-candidates">${album.trackIds.map((id) => { const t = byId.get(id); const rank = ratingDraft.top.indexOf(id); return `<button class="top-candidate${rank >= 0 ? " is-picked" : ""}" data-top-track="${id}"><span>${rank >= 0 ? rank + 1 : String(t.trackNumber).padStart(2, "0")}</span><strong>${esc(t.title)}</strong>${rank >= 0 ? Icons.check : Icons.plus}</button>`; }).join("")}</div>`;
   if (step === "best") body = `<div class="rating-intro rating-intro--compact"><span class="rating-mark"># 1</span><div><h3>Один самый любимый</h3><p>Выбери трек, который для тебя стал главным на этом альбоме.</p></div></div><div class="best-picker">${album.trackIds.map((id) => `<button class="best-option${ratingDraft.best === id ? " is-selected" : ""}" data-best-track="${id}"><span>${String(byId.get(id).trackNumber).padStart(2, "0")}</span><strong>${esc(byId.get(id).title)}</strong><i>${ratingDraft.best === id ? Icons.check : Icons.chevron}</i></button>`).join("")}</div>`;
   $("#ratingBody").innerHTML = body;
+  if (stepChanged) $("#ratingBody").scrollTop = 0;
   $$('[data-rating-value]', $("#ratingBody")).forEach((el) => {
     el.addEventListener("input", () => {
       const [scope, key, sub] = el.dataset.ratingValue.split(".");
@@ -483,13 +488,13 @@ function markListened(t) {
   const album = albumById.get(t.albumId);
   if (album && album.trackIds.every((id) => listened[t.albumId]?.includes(id)) && !ratings.some((x) => x.albumId === t.albumId && x.voterId === voterId) && !ratingPromptsShown.has(t.albumId)) {
     ratingPromptsShown.add(t.albumId);
-    setTimeout(() => { if (!ratingDraft && !$("#ratingPanel").open) { toast("Альбом прослушан целиком — можно оставить оценку", "success", 3800); startRating(t.albumId); } }, 450);
+    setTimeout(() => { if (!ratingDraft && !$("dialog[open]")) toast("Альбом прослушан. Поделитесь впечатлениями в оценках", "success", 3800); }, 450);
   }
 }
 
 // Native dialogs handle Escape, focus trapping and focus restoration.
 for (const dialog of $$("dialog")) {
-  dialog.addEventListener("close", () => { if (dialog.id === "lyricsPanel") lyricRequest++; document.body.classList.toggle("has-dialog", !!$("dialog[open]")); });
+  dialog.addEventListener("close", () => { if (dialog.id === "lyricsPanel") lyricRequest++; if (dialog.id === "ratingPanel") { ratingDraft = null; delete dialog.dataset.step; } document.body.classList.toggle("has-dialog", !!$("dialog[open]")); });
   dialog.addEventListener("click", (e) => { if (e.target !== dialog) return; const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); });
 }
 $("#lyricsClose").onclick = () => $("#lyricsPanel").close();

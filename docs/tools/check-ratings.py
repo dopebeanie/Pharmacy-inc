@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Browser checks for local and mocked shared review flows. Start serve.py first."""
+import argparse
 import json
 from pathlib import Path
 from uuid import UUID
 from playwright.sync_api import sync_playwright
 
-BASE_URL = "http://localhost:8000"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--url", default="http://localhost:8000")
+BASE_URL = parser.parse_args().url
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = json.loads((ROOT / "data" / "tracks.json").read_text(encoding="utf-8"))
 PHARMACY_3 = [track["id"] for track in TRACKS if track["albumId"] == "pharmacy-3"]
@@ -14,7 +17,7 @@ with sync_playwright() as pw:
     edge = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
     browser = pw.chromium.launch(headless=True, executable_path=str(edge) if edge.exists() else None)
 
-    # Local fallback, full-listening gate, step-by-step form, and community view.
+    # First-time visitors can rate immediately, including without any playback.
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     page = context.new_page()
     errors = []
@@ -26,22 +29,39 @@ with sync_playwright() as pw:
     ))
     page.goto(BASE_URL)
     page.wait_for_selector(".album-card")
-    page.locator('[data-rate-album="pharmacy-3"]').click()
-    assert not page.locator("#ratingPanel").evaluate("element => element.open")
-    assert "дослушайте весь альбом" in page.locator("#toasts").inner_text().lower()
-
-    page.evaluate("""ids => localStorage.setItem(
-      'pharmacy-inc-listened-v1', JSON.stringify({'pharmacy-3': ids})
-    )""", PHARMACY_3)
-    page.reload()
-    page.wait_for_selector(".album-card")
-    page.locator('[data-rate-album="pharmacy-3"]').click()
+    assert page.evaluate("localStorage.getItem('pharmacy-inc-listened-v1')") is None
+    for album_id in ["pharmacy-1", "pharmacy-2", "pharmacy-3"]:
+        page.locator(f'.album-card__rate[data-rate-album="{album_id}"]').click()
+        assert page.locator("#ratingPanel").evaluate("element => element.open"), album_id
+        assert page.locator('#ratingSteps [aria-current="step"]').inner_text().endswith("О вас")
+        page.keyboard.press("Escape")
+    page.locator('.release__review[data-rate-album="pharmacy-3"]').click()
+    assert page.locator("#ratingPanel").evaluate("element => element.open")
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({"width": width, "height": 844})
+        size = page.locator("#ratingPanel").evaluate("""element => {
+          const rect = element.getBoundingClientRect();
+          const footer = element.querySelector('.rating-foot').getBoundingClientRect();
+          return {width:rect.width,height:rect.height,left:rect.left,right:rect.right,
+                  scroll:element.scrollWidth,client:element.clientWidth,footerBottom:footer.bottom};
+        }""")
+        assert size["width"] >= width * .9, (width, size)
+        assert size["height"] >= 844 * .9, (width, size)
+        assert size["left"] >= 0 and size["right"] <= width, (width, size)
+        assert size["scroll"] <= size["client"] + 1, (width, size)
+        assert size["footerBottom"] <= 845, (width, size)
+    page.set_viewport_size({"width": 390, "height": 844})
     page.locator("#ratingUser").fill("local_listener")
     page.locator("#ratingNext").click()
     page.locator('#ratingBody [data-rating-value="album.overall"]').fill("0")
     page.locator("#ratingNext").click()
     assert page.locator(".rating-track-card").count() == 25
+    assert page.locator('#ratingSteps [aria-current="step"]').inner_text().endswith("Треки")
     assert page.locator(".feat-rating__grid .feat-person").count() >= 2
+    for width in [320, 390, 768, 1440]:
+        page.set_viewport_size({"width": width, "height": 844})
+        assert page.locator("#ratingBody").evaluate("element => element.scrollWidth <= element.clientWidth + 1"), width
+    page.set_viewport_size({"width": 390, "height": 844})
     page.locator('#ratingBody [data-rating-value="p3-14.parts.1"]').fill("9")
     page.locator("#ratingNext").click()
     for track_id in PHARMACY_3[:5]:
@@ -73,8 +93,6 @@ with sync_playwright() as pw:
     page = context.new_page()
     page_errors = []
     page.on("pageerror", lambda error: page_errors.append(str(error)))
-    listened_fixture = json.dumps({"pharmacy-3": PHARMACY_3})
-    page.add_init_script(f"localStorage.setItem('pharmacy-inc-listened-v1', JSON.stringify({listened_fixture}))")
     page.route("**/assets/js/supabase-config.js*", lambda route: route.fulfill(
         status=200,
         content_type="application/javascript",
@@ -119,7 +137,7 @@ with sync_playwright() as pw:
     page.locator('.album-card__reviews[data-open-ratings="pharmacy-3"]').click()
     assert "community_listener" in page.locator("#ratingsBoardBody").inner_text()
     page.keyboard.press("Escape")
-    page.locator('[data-rate-album="pharmacy-3"]').click()
+    page.locator('.album-card__rate[data-rate-album="pharmacy-3"]').click()
     page.locator("#ratingUser").fill("new_community_listener")
     page.locator("#ratingNext").click()
     page.locator("#ratingNext").click()
@@ -143,10 +161,9 @@ with sync_playwright() as pw:
     context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     page = context.new_page()
     page.on("pageerror", lambda error: page_errors.append(str(error)))
-    page.add_init_script(f"""
-      localStorage.setItem('pharmacy-inc-listened-v1', JSON.stringify({listened_fixture}));
-      Object.defineProperty(crypto, 'randomUUID', {{value: undefined}});
-      Storage.prototype.setItem = () => {{ throw new DOMException('Storage is full', 'QuotaExceededError'); }};
+    page.add_init_script("""
+      Object.defineProperty(crypto, 'randomUUID', {value: undefined});
+      Storage.prototype.setItem = () => { throw new DOMException('Storage is full', 'QuotaExceededError'); };
     """)
     page.route("**/assets/js/supabase-config.js*", lambda route: route.fulfill(
         status=200,
@@ -156,7 +173,7 @@ with sync_playwright() as pw:
     page.route("https://ratings.test/rest/v1/**", mock_supabase)
     page.goto(BASE_URL)
     page.wait_for_selector(".album-card")
-    page.locator('[data-rate-album="pharmacy-3"]').click()
+    page.locator('.album-card__rate[data-rate-album="pharmacy-3"]').click()
     page.locator("#ratingUser").fill("session_listener")
     for _ in range(3):
         page.locator("#ratingNext").click()
@@ -175,7 +192,7 @@ with sync_playwright() as pw:
 
     print(json.dumps({
         "result": "PASS",
-        "checks": ["full-album gate", "local rating save", "feat-part scores", "top five", "best track", "community board", "Supabase read", "Supabase publish", "storage-write failure and UUID fallback"],
+        "checks": ["rating without listening", "large dialog and visible footer", "local rating save", "feat-part scores", "top five", "best track", "community board", "Supabase read", "Supabase publish", "storage-write failure and UUID fallback"],
         "viewportWidths": [320, 390, 768, 1440],
         "pageErrors": errors + page_errors,
     }, indent=2))
