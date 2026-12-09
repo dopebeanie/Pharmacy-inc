@@ -75,7 +75,8 @@ async function loadPublicRatings() {
     for (const x of ratings.filter((item) => item.voterId === voterId)) {
       const key = `${x.albumId}:${x.voterId}`;
       if (!merged.has(key) || new Date(x.updatedAt || 0) > new Date(merged.get(key).updatedAt || 0)) {
-        merged.set(key, x);
+        const remoteRecord = merged.get(key);
+        merged.set(key, x.album?.overall == null && remoteRecord ? { ...remoteRecord, ...x, album: remoteRecord.album, top: remoteRecord.top, best: remoteRecord.best, tracks: { ...remoteRecord.tracks, ...x.tracks } } : x);
         pendingSync.push(x);
       }
     }
@@ -92,6 +93,7 @@ const sortLabels = { order: "По треклисту", title: "По назван
 let scrubbing = false, lyricRequest = 0, lyricTrackId = null, lyricTimes = null, lyricLineEls = [], activeLyric = -1;
 let lastTrackId = null, lastErrorAt = 0;
 let ratingDraft = null;
+let trackRatingDraft = null;
 const ratingPromptsShown = new Set();
 const ratingSteps = ["identity", "album", "tracks", "top", "best"];
 const trackCriteria = [
@@ -160,11 +162,12 @@ function syncFilters() {
 }
 function rowHTML(t) {
   const active = player.currentId === t.id, playing = active && player.playing, loved = favorites.has(t.id);
+  const rated = ratings.some((item) => item.voterId === voterId && item.tracks?.[t.id]);
   return `<article class="track${active ? " is-active" : ""}${playing ? " is-playing" : ""}" data-track="${t.id}">
     <button class="track__num" data-act="play" aria-label="${String(t.trackNumber).padStart(2, "0")} — ${playing ? "Приостановить" : "Слушать"} ${esc(t.title)}"><span class="track__idx">${String(t.trackNumber).padStart(2, "0")}</span><span class="track__ic">${playing ? Icons.pause : Icons.play}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
     <img class="track__cover" src="${t.cover}" alt="" width="44" height="44" loading="lazy">
     <button class="track__main" data-act="play"><span class="track__title">${esc(t.title)}${t.producer ? ` <small class="track__prod">prod by ${esc(t.producer)}</small>` : ""}</span><span class="track__sub">${esc(t.artist)}${t.feat ? ` <span>feat. ${esc(t.feat)}</span>` : ""}</span></button>
-    <button class="track__rating" data-open-ratings="${t.albumId}" data-rating-track="${t.id}" aria-label="Посмотреть оценки трека: ${esc(t.title)}">${trackAverageDisplay(t.id)}</button><span class="track__dur">${formatTime(t.duration)}</span><div class="track__menu">${iconButton("favorite", "heart", `${loved ? "Убрать из избранного:" : "В избранное:"} ${t.title}`, `aria-pressed="${loved}"`)}${iconButton("queue", "plus", `В очередь: ${t.title}`)}${iconButton("lyrics", "lyrics", `Текст: ${t.title}`)}${iconButton("rate", "star", `Оценить: ${t.title}`)}${iconButton("download", "download", `Скачать: ${t.title}`)}</div></article>`;
+    <button class="track__rating" data-open-ratings="${t.albumId}" data-rating-track="${t.id}" aria-label="Посмотреть оценки трека: ${esc(t.title)}">${trackAverageDisplay(t.id)}</button><span class="track__dur">${formatTime(t.duration)}</span><div class="track__menu">${iconButton("favorite", "heart", `${loved ? "Убрать из избранного:" : "В избранное:"} ${t.title}`, `aria-pressed="${loved}"`)}${iconButton("queue", "plus", `В очередь: ${t.title}`)}${iconButton("lyrics", "lyrics", `Текст: ${t.title}`)}<button class="track__rate${rated ? " is-rated" : ""}" data-act="rate" aria-label="${rated ? "Изменить оценку" : "Оценить трек"}: ${esc(t.title)}">${Icons.star}<span>${rated ? "Оценён" : "Оценить"}</span></button>${iconButton("download", "download", `Скачать: ${t.title}`)}</div></article>`;
 }
 function trackAverageDisplay(id) {
   const rows = ratings.filter((x) => x.tracks?.[id]);
@@ -175,11 +178,12 @@ function trackAverageDisplay(id) {
   }).filter((x) => x != null);
   return values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : "—";
 }
-function postPublicRating(record) {
+function postPublicRating(record, trackId = null) {
   return fetch(`${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/rpc/submit_pharmacy_rating`, {
     method: "POST",
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json", Prefer: "return=minimal", "x-client-info": voterSecret },
-    body: JSON.stringify({ p_rating: { album_id: record.albumId, voter_id: record.voterId, nickname: record.user, album_scores: record.album, track_scores: record.tracks, top_tracks: record.top, best_track: record.best, edit_secret: voterSecret } }),
+    body: JSON.stringify({ p_rating: { album_id: record.albumId, voter_id: record.voterId, nickname: record.user, album_scores: trackId ? {} : record.album, track_scores: trackId ? { [trackId]: record.tracks[trackId] } : record.tracks, top_tracks: trackId ? [] : record.top, best_track: trackId ? "" : record.best, edit_secret: voterSecret } }),
+    signal: AbortSignal.timeout(10000),
   }).then((response) => {
     if (!response.ok) throw new Error(`Supabase HTTP ${response.status}`);
     return response;
@@ -198,11 +202,11 @@ function trackReviewMarkup(record, track) {
 function openRatingsBoard(albumId, trackId = "") {
   const album = albumById.get(albumId);
   if (!album) return;
-  const rows = ratings.filter((item) => item.albumId === albumId && item.album?.overall != null).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
   const focusedTrack = byId.get(trackId);
-  const average = averageAlbumRating(albumId);
+  const rows = ratings.filter((item) => item.albumId === albumId && (focusedTrack ? item.tracks?.[trackId] : item.album?.overall != null)).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+  const average = focusedTrack ? trackAverageDisplay(trackId) : averageAlbumRating(albumId)?.toFixed(1);
   $("#ratingsBoardTitle").textContent = focusedTrack ? `Оценки трека: ${focusedTrack.title}` : `Оценки · ${album.shortTitle || album.title.split(":")[0]}`;
-  $("#ratingsBoardSummary").textContent = `${rows.length} ${rows.length === 1 ? "слушатель" : "слушателей"} · средняя оценка ${average == null ? "—" : `${average.toFixed(1)}/10`}`;
+  $("#ratingsBoardSummary").textContent = `${rows.length} ${rows.length === 1 ? "слушатель" : "слушателей"} · средняя оценка ${average == null || average === "—" ? "—" : `${average}/10`}`;
   const bestCounts = new Map();
   for (const record of rows) if (record.best) bestCounts.set(record.best, (bestCounts.get(record.best) || 0) + 1);
   const leaders = [...bestCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -212,9 +216,10 @@ function openRatingsBoard(albumId, trackId = "") {
       const values = scored.map((item) => Number(item.tracks[focusedTrack.id][key])).filter(Number.isFinite);
       return `<span class="review-score"><b>${esc(label)}</b><i>${values.length ? `${(values.reduce((a, b) => a + b, 0) / values.length).toFixed(1)}/10` : "—"}</i></span>`;
     }).join("");
-    return `<section class="review-focus"><h3>Средние оценки трека</h3><p>${scored.length} ${scored.length === 1 ? "оценка" : "оценок"}</p><div class="review-scores">${criteriaAverages}</div><div class="review-focus__people">${scored.map((item) => `<article><strong>${esc(item.user)}</strong><div class="review-scores">${ratingScoresMarkup(item.tracks[focusedTrack.id], trackCriteria)}</div></article>`).join("") || "<p>Пока нет оценок этого трека.</p>"}</div></section>`;
+    return `<section class="review-focus"><h3>Средние оценки трека</h3><p>${scored.length} ${scored.length === 1 ? "оценка" : "оценок"}</p><div class="review-scores">${criteriaAverages}</div><div class="review-focus__people">${scored.map((item) => `<article><strong>${esc(item.user)}</strong>${trackReviewMarkup(item, focusedTrack)}</article>`).join("") || "<p>Пока нет оценок этого трека.</p>"}</div></section>`;
   })() : "";
-  $("#ratingsBoardBody").innerHTML = `${!supabaseReady ? '<p class="review-setup">Общая база ещё не подключена. Сейчас отображаются только оценки, сохранённые в этом браузере.</p>' : ""}${focusedTrack ? trackSummary : leaders.length ? `<section class="review-leaders"><h3>Чаще всего выбирают главным</h3>${leaders.map(([id, count]) => `<span>${esc(byId.get(id)?.title || "Трек")} <b>${count}</b></span>`).join("")}</section>` : ""}${rows.length ? rows.map((record) => `<article class="review-card"><header><div><strong>${esc(record.user)}</strong><small>${record.updatedAt ? new Date(record.updatedAt).toLocaleDateString("ru-RU") : "Оценка слушателя"}</small></div><b class="review-overall">${Number(record.album.overall).toFixed(1)}<small>/10</small></b></header><div class="review-scores">${ratingScoresMarkup(record.album, albumCriteria)}</div><p class="review-best"><b>Главный трек:</b> ${esc(byId.get(record.best)?.title || "не указан")}</p><ol class="review-top">${(record.top || []).map((id) => byId.has(id) ? `<li>${esc(byId.get(id).title)}</li>` : "").join("")}</ol><details class="review-track-list"><summary>Оценки треков и участников фитов</summary>${album.trackIds.map((id) => trackReviewMarkup(record, byId.get(id))).join("")}</details></article>`).join("") : '<p class="review-empty">Пока нет опубликованных оценок для этого альбома.</p>'}`;
+  const albumReviews = focusedTrack ? "" : rows.length ? rows.map((record) => `<article class="review-card"><header><div><strong>${esc(record.user)}</strong><small>${record.updatedAt ? new Date(record.updatedAt).toLocaleDateString("ru-RU") : "Оценка слушателя"}</small></div><b class="review-overall">${Number(record.album.overall).toFixed(1)}<small>/10</small></b></header><div class="review-scores">${ratingScoresMarkup(record.album, albumCriteria)}</div><p class="review-best"><b>Главный трек:</b> ${esc(byId.get(record.best)?.title || "не указан")}</p><ol class="review-top">${(record.top || []).map((id) => byId.has(id) ? `<li>${esc(byId.get(id).title)}</li>` : "").join("")}</ol><details class="review-track-list"><summary>Оценки треков и участников фитов</summary>${album.trackIds.map((id) => trackReviewMarkup(record, byId.get(id))).join("")}</details></article>`).join("") : '<p class="review-empty">Пока нет опубликованных оценок для этого альбома.</p>';
+  $("#ratingsBoardBody").innerHTML = `${!supabaseReady ? '<p class="review-setup">Общая база ещё не подключена. Сейчас отображаются только оценки, сохранённые в этом браузере.</p>' : ""}${focusedTrack ? trackSummary : leaders.length ? `<section class="review-leaders"><h3>Чаще всего выбирают главным</h3>${leaders.map(([id, count]) => `<span>${esc(byId.get(id)?.title || "Трек")} <b>${count}</b></span>`).join("")}</section>` : ""}${albumReviews}`;
   showDialog($("#ratingsBoard"));
 }
 function renderTracks(animate = false) {
@@ -232,7 +237,7 @@ function openAlbum(id, scroll = true) {
   renderTracks(true);
   if (scroll) $("#tracks").scrollIntoView({ behavior: calm.matches ? "instant" : "smooth" });
 }
-function startRating(albumId, trackId = null) {
+function startRating(albumId) {
   const album = albumById.get(albumId);
   if (!album) return;
   let preferredUser = "";
@@ -247,7 +252,6 @@ function startRating(albumId, trackId = null) {
     tracks: previous?.tracks ? JSON.parse(JSON.stringify(previous.tracks)) : {},
     top: previous?.top ? [...previous.top] : [],
     best: previous?.best || "",
-    focusTrackId: trackId,
   };
   for (const [key] of albumCriteria) if (ratingDraft.album[key] == null) ratingDraft.album[key] = 5;
   for (const id of album.trackIds) {
@@ -262,10 +266,53 @@ function startRating(albumId, trackId = null) {
 function ratingRange(name, value, label) {
   return `<label class="rating-range"><span>${label}</span><output data-output-for="${name}">${value ?? 5}</output><input type="range" min="0" max="10" step="1" value="${value ?? 5}" data-rating-value="${name}"></label>`;
 }
-function ratingTrackCard(t) {
-  const values = ratingDraft.tracks[t.id] || {};
+function ratingTrackCard(t, values = ratingDraft?.tracks[t.id] || {}) {
   const isFeat = t.feat && t.feat.split(",").length > 0;
   return `<article class="rating-track-card"><div class="rating-track-title"><span>${String(t.trackNumber).padStart(2, "0")}</span><div><strong>${esc(t.title)}</strong><small>${esc(t.artist)}${t.feat ? ` · feat. ${esc(t.feat)}` : ""}</small></div></div><div class="rating-criteria">${trackCriteria.map(([key, title, hint]) => ratingRange(`${t.id}.${key}`, values[key], `${title}<small>${hint}</small>`)).join("")}</div>${isFeat ? `<div class="feat-rating"><p>Оценка частей исполнителей</p><div class="feat-rating__grid"><div class="feat-person"><strong>${esc(t.artist)}</strong>${ratingRange(`${t.id}.parts.0`, values.parts?.[0], "")}</div>${t.feat.split(",").map((name, i) => `<div class="feat-person"><strong>${esc(name.trim())}</strong>${ratingRange(`${t.id}.parts.${i + 1}`, values.parts?.[i + 1], "")}</div>`).join("")}</div></div>` : ""}</article>`;
+}
+function startTrackRating(trackId) {
+  const track = byId.get(trackId);
+  if (!track) return;
+  const previous = ratings.find((item) => item.albumId === track.albumId && item.voterId === voterId);
+  let preferredUser = "";
+  try { preferredUser = localStorage.getItem("pharmacy-inc-user") || ""; } catch { /* optional */ }
+  const scores = JSON.parse(JSON.stringify(previous?.tracks?.[trackId] || {}));
+  for (const [key] of trackCriteria) scores[key] ??= 5;
+  if (track.feat) scores.parts ||= Array(1 + track.feat.split(",").length).fill(5);
+  trackRatingDraft = { trackId, scores };
+  $("#trackRatingTitle").textContent = track.title;
+  $("#trackRatingCover").src = track.cover;
+  $("#trackRatingCredits").textContent = `${track.artist}${track.feat ? ` · feat. ${track.feat}` : ""}${track.producer ? ` · prod by ${track.producer}` : ""}`;
+  $("#trackRatingUser").value = previous?.user || preferredUser;
+  $("#trackRatingCriteria").innerHTML = ratingTrackCard(track, scores);
+  $("#trackRatingBody").scrollTop = 0;
+  $$('[data-rating-value]', $("#trackRatingCriteria")).forEach((input) => input.oninput = () => {
+    const [, key, sub] = input.dataset.ratingValue.split(".");
+    if (key === "parts") scores.parts[Number(sub)] = Number(input.value);
+    else scores[key] = Number(input.value);
+    $(`[data-output-for="${CSS.escape(input.dataset.ratingValue)}"]`, $("#trackRatingCriteria")).value = input.value;
+  });
+  showDialog($("#trackRatingPanel"));
+}
+async function saveTrackRating() {
+  if (!trackRatingDraft) return;
+  const user = $("#trackRatingUser").value.trim();
+  if (!user) { $("#trackRatingUser").focus(); toast("Введите ник, чтобы сохранить оценку", "error"); return; }
+  const { trackId, scores } = trackRatingDraft;
+  const track = byId.get(trackId);
+  const index = ratings.findIndex((item) => item.albumId === track.albumId && item.voterId === voterId);
+  const previous = ratings[index];
+  const record = { albumId: track.albumId, voterId, user, album: previous?.album || {}, tracks: { ...previous?.tracks, [trackId]: scores }, top: previous?.top || [], best: previous?.best || "", updatedAt: new Date().toISOString() };
+  if (index >= 0) ratings[index] = record; else ratings.push(record);
+  let stored = false;
+  try { localStorage.setItem(RATINGS_KEY, JSON.stringify(ratings.filter((item) => item.voterId === voterId))); localStorage.setItem("pharmacy-inc-user", user); stored = true; } catch { /* keep the session rating */ }
+  trackRatingDraft = null;
+  $("#trackRatingPanel").close();
+  renderTracks();
+  if (supabaseReady) {
+    try { await postPublicRating(record, trackId); toast("Оценка трека опубликована", "success"); }
+    catch (error) { console.warn("Track rating upload failed", error); toast(stored ? "Оценка трека сохранена на устройстве, но не опубликована" : "Оценка трека осталась в этой вкладке; публикация недоступна", "error", 4800); }
+  } else toast(stored ? "Оценка трека сохранена на этом устройстве" : "Оценка трека сохранена до закрытия вкладки", "success");
 }
 function renderRating() {
   if (!ratingDraft) return;
@@ -362,9 +409,11 @@ function renderNP() {
   const t = player.current(); if (!t) return;
   $("#npCover").src = t.cover;
   $("#npTitle").textContent = t.title;
+  $("#npProducer").textContent = t.producer ? `prod by ${t.producer}` : "";
+  $("#npProducer").hidden = !t.producer;
   $("#npArtist").textContent = `${t.artist}${t.feat ? ` · ${t.feat}` : ""}`;
   $("#npDetails").removeAttribute("aria-label");
-  $("#npDetails").title = `Открыть текст песни: ${t.title}`;
+  $("#npDetails").title = `Открыть текст песни: ${t.title}${t.producer ? ` · prod by ${t.producer}` : ""}`;
   $("#btnPlay").innerHTML = player.loading ? '<span class="spinner"></span>' : player.playing ? Icons.pause : Icons.play;
   $("#btnPlay").setAttribute("aria-label", player.playing ? "Пауза (Space)" : "Играть (Space)");
   $(".player").classList.toggle("is-playing", player.playing);
@@ -494,13 +543,16 @@ function markListened(t) {
 
 // Native dialogs handle Escape, focus trapping and focus restoration.
 for (const dialog of $$("dialog")) {
-  dialog.addEventListener("close", () => { if (dialog.id === "lyricsPanel") lyricRequest++; if (dialog.id === "ratingPanel") { ratingDraft = null; delete dialog.dataset.step; } document.body.classList.toggle("has-dialog", !!$("dialog[open]")); });
+  dialog.addEventListener("close", () => { if (dialog.id === "lyricsPanel") lyricRequest++; if (dialog.id === "ratingPanel") { ratingDraft = null; delete dialog.dataset.step; } if (dialog.id === "trackRatingPanel") trackRatingDraft = null; document.body.classList.toggle("has-dialog", !!$("dialog[open]")); });
   dialog.addEventListener("click", (e) => { if (e.target !== dialog) return; const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); });
 }
 $("#lyricsClose").onclick = () => $("#lyricsPanel").close();
 $("#ratingClose").onclick = () => { ratingDraft = null; $("#ratingPanel").close(); };
 $("#ratingNext").onclick = ratingNext;
 $("#ratingBack").onclick = ratingBack;
+$("#trackRatingClose").onclick = () => $("#trackRatingPanel").close();
+$("#trackRatingCancel").onclick = () => $("#trackRatingPanel").close();
+$("#trackRatingSave").onclick = saveTrackRating;
 $("#ratingsBoardClose").onclick = () => $("#ratingsBoard").close();
 $("#queueClose").onclick = () => $("#queuePanel").close();
 $("#lightboxClose").onclick = () => $("#lightbox").close();
@@ -565,7 +617,7 @@ document.addEventListener("click", async (e) => {
     if (action === "favorite") toggleFavorite(id);
     else if (action === "queue") { player.addToQueue(id); toast(`В очереди: ${byId.get(id).title}`, "queue"); }
     else if (action === "lyrics") openLyrics(id);
-    else if (action === "rate") startRating(byId.get(id).albumId, id);
+    else if (action === "rate") startTrackRating(id);
     else if (action === "download") downloadTrack(id);
     else if (player.currentId === id) player.toggle();
     else await player.playTrack(id, { contextIds: visibleTracks().map((t) => t.id) });

@@ -1,4 +1,4 @@
--- Run once in Supabase SQL Editor to enable shared community ratings.
+-- Run in Supabase SQL Editor to enable or update shared album and track ratings.
 begin;
 
 create table if not exists public.pharmacy_ratings (
@@ -9,12 +9,17 @@ create table if not exists public.pharmacy_ratings (
   nickname text not null check (char_length(trim(nickname)) between 1 and 32),
   album_scores jsonb not null check (jsonb_typeof(album_scores) = 'object'),
   track_scores jsonb not null check (jsonb_typeof(track_scores) = 'object'),
-  top_tracks text[] not null check (cardinality(top_tracks) = 5),
+  top_tracks text[] not null check (cardinality(top_tracks) in (0, 5)),
   best_track text not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (album_id, voter_id)
 );
+
+-- Existing installations can apply this file again; reviews remain intact.
+alter table public.pharmacy_ratings drop constraint if exists pharmacy_ratings_top_tracks_check;
+alter table public.pharmacy_ratings add constraint pharmacy_ratings_top_tracks_check
+  check (cardinality(top_tracks) in (0, 5));
 
 create or replace function public.validate_pharmacy_rating()
 returns trigger
@@ -23,12 +28,13 @@ as $$
 declare
   album_prefix text;
   track_count integer;
-  track_number integer;
+  track_id text;
   valid_track_ids text[];
   score_key text;
   score_value jsonb;
   track_value jsonb;
   part_value jsonb;
+  track_only boolean;
   required_album_scores constant text[] := array['overall', 'visual', 'titles'];
   required_track_scores constant text[] := array['text', 'meaning', 'beat', 'mix', 'sound'];
   allowed_track_scores constant text[] := array['text', 'meaning', 'beat', 'mix', 'sound', 'parts'];
@@ -48,7 +54,11 @@ begin
     from generate_series(1, track_count) as number
   );
 
-  if not (new.album_scores ?& required_album_scores) then
+  if jsonb_typeof(new.album_scores) <> 'object' or jsonb_typeof(new.track_scores) <> 'object' then
+    raise exception 'Scores must be objects';
+  end if;
+  track_only := new.album_scores = '{}'::jsonb;
+  if not track_only and not (new.album_scores ?& required_album_scores) then
     raise exception 'All album score criteria are required';
   end if;
   for score_key, score_value in select key, value from jsonb_each(new.album_scores) loop
@@ -58,17 +68,18 @@ begin
     end if;
   end loop;
 
-  if (select count(*) from jsonb_object_keys(new.track_scores)) <> track_count then
+  if new.track_scores = '{}'::jsonb then
+    raise exception 'At least one track score is required';
+  end if;
+  if not track_only and (select count(*) from jsonb_object_keys(new.track_scores)) <> track_count then
     raise exception 'Scores are required for every album track';
   end if;
-  for track_number in 1..track_count loop
-    score_key := album_prefix || lpad(track_number::text, 2, '0');
-    if not (new.track_scores ? score_key) then
-      raise exception 'Missing score for track %', score_key;
+  for track_id, track_value in select key, value from jsonb_each(new.track_scores) loop
+    if not (track_id = any(valid_track_ids)) then
+      raise exception 'Track must belong to the selected album';
     end if;
-    track_value := new.track_scores -> score_key;
     if jsonb_typeof(track_value) <> 'object' or not (track_value ?& required_track_scores) then
-      raise exception 'All track score criteria are required for %', score_key;
+      raise exception 'All track score criteria are required for %', track_id;
     end if;
     for score_key, score_value in select key, value from jsonb_each(track_value) loop
       if not (score_key = any(allowed_track_scores)) then
@@ -88,14 +99,20 @@ begin
     end loop;
   end loop;
 
-  if cardinality(new.top_tracks) <> 5
-     or array_position(new.top_tracks, null) is not null
-     or (select count(distinct item) from unnest(new.top_tracks) as item) <> 5
-     or not (new.top_tracks <@ valid_track_ids) then
-    raise exception 'Choose five different tracks from this album for the top five';
-  end if;
-  if not (new.best_track = any(valid_track_ids)) then
-    raise exception 'The main track must belong to the selected album';
+  if track_only then
+    if cardinality(new.top_tracks) <> 0 or new.best_track <> '' then
+      raise exception 'Track-only ratings cannot include album selections';
+    end if;
+  else
+    if cardinality(new.top_tracks) <> 5
+       or array_position(new.top_tracks, null) is not null
+       or (select count(distinct item) from unnest(new.top_tracks) as item) <> 5
+       or not (new.top_tracks <@ valid_track_ids) then
+      raise exception 'Choose five different tracks from this album for the top five';
+    end if;
+    if not (new.best_track = any(valid_track_ids)) then
+      raise exception 'The main track must belong to the selected album';
+    end if;
   end if;
 
   new.nickname := trim(new.nickname);
@@ -141,6 +158,7 @@ set search_path = pg_catalog
 as $$
 declare
   request_secret text := coalesce(nullif(current_setting('request.headers', true), '')::jsonb ->> 'x-client-info', '');
+  track_only boolean := p_rating -> 'album_scores' = '{}'::jsonb;
 begin
   if request_secret = '' or request_secret is distinct from (p_rating ->> 'edit_secret') then
     raise exception 'Invalid rating edit key';
@@ -161,10 +179,10 @@ begin
   on conflict (album_id, voter_id) do update set
     edit_secret = excluded.edit_secret,
     nickname = excluded.nickname,
-    album_scores = excluded.album_scores,
-    track_scores = excluded.track_scores,
-    top_tracks = excluded.top_tracks,
-    best_track = excluded.best_track
+    album_scores = case when track_only then stored.album_scores else excluded.album_scores end,
+    track_scores = case when track_only then stored.track_scores || excluded.track_scores else excluded.track_scores end,
+    top_tracks = case when track_only then stored.top_tracks else excluded.top_tracks end,
+    best_track = case when track_only then stored.best_track else excluded.best_track end
   where stored.edit_secret = request_secret;
 
   if not found then

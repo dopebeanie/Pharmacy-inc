@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261212">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261213">
 </head>
 <body>
 <a class="skip" href="#tracks">Перейти к трекам</a>
@@ -97,7 +97,7 @@
 
 <div class="player" role="region" aria-label="Музыкальный плеер">
   <div class="player__inner">
-    <button class="player__track" id="npDetails" aria-label="Открыть текст текущего трека"><img id="npCover" src="assets/covers/pharmacy-3.jpg" alt="Обложка текущего трека" width="52" height="52"><span class="player__meta"><strong id="npTitle">Выберите трек</strong><span id="npArtist">Pharmacy INC.</span></span></button>
+    <button class="player__track" id="npDetails" aria-label="Открыть текст текущего трека"><img id="npCover" src="assets/covers/pharmacy-3.jpg" alt="Обложка текущего трека" width="52" height="52"><span class="player__meta"><strong id="npTitle">Выберите трек</strong><small id="npProducer" class="player__producer" hidden></small><span id="npArtist">Pharmacy INC.</span></span></button>
     <button id="btnFavorite" class="icon-btn player__favorite" aria-label="Добавить в избранное" aria-pressed="false"><span data-icon="heart"></span></button>
     <div class="player__center">
       <div class="player__btns"><button id="btnShuffle" class="icon-btn" aria-label="Перемешать (S)" aria-pressed="false" data-icon="shuffle"></button><button id="btnPrev" class="icon-btn" aria-label="Предыдущий трек" data-icon="prev"></button><button id="btnPlay" class="play-btn" aria-label="Играть (Space)" data-icon="play"></button><button id="btnNext" class="icon-btn" aria-label="Следующий трек" data-icon="next"></button><button id="btnRepeat" class="icon-btn" aria-label="Повтор выключен (R)" data-icon="repeat"></button></div>
@@ -122,9 +122,18 @@
     <div class="rating-foot"><button id="ratingBack" class="btn btn--ghost">Назад</button><button id="ratingNext" class="btn btn--primary">Продолжить</button></div>
   </div>
 </dialog>
+<dialog id="trackRatingPanel" class="track-rating-pop" aria-labelledby="trackRatingTitle">
+  <div class="sheet__head"><div><p class="kicker">ОЦЕНКА ТРЕКА / 10</p><h2 id="trackRatingTitle">Оценка трека</h2></div><button id="trackRatingClose" class="icon-btn" aria-label="Закрыть оценку трека" data-icon="close"></button></div>
+  <div id="trackRatingBody" class="sheet__body">
+    <div class="track-rating-info"><img id="trackRatingCover" alt="" width="56" height="56"><div><p id="trackRatingCredits"></p><small>Оценка только этого трека. Музыка продолжает играть.</small></div></div>
+    <label class="field-label">Твой ник<input id="trackRatingUser" maxlength="32" autocomplete="nickname" placeholder="Ник или псевдоним"></label>
+    <div id="trackRatingCriteria"></div>
+  </div>
+  <div class="rating-foot"><button id="trackRatingCancel" class="btn btn--ghost">Отмена</button><button id="trackRatingSave" class="btn btn--primary">Сохранить оценку</button></div>
+</dialog>
 <dialog id="ratingsBoard" class="ratings-board" aria-labelledby="ratingsBoardTitle"><div class="sheet__head rating-head"><div><p class="kicker">PHARMACY / COMMUNITY</p><h2 id="ratingsBoardTitle">Оценки слушателей</h2><p id="ratingsBoardSummary" class="rating-progress"></p></div><button id="ratingsBoardClose" class="icon-btn" aria-label="Закрыть оценки слушателей" data-icon="close"></button></div><div id="ratingsBoardBody" class="sheet__body ratings-board__body"></div></dialog>
 <div id="toasts" aria-live="polite"></div>
 <noscript><p class="empty">Для работы плеера нужен включённый JavaScript.</p></noscript>
-<script type="module" src="assets/js/app.js?v=20261212"></script>
+<script type="module" src="assets/js/app.js?v=20261213"></script>
 </body>
 </html>
